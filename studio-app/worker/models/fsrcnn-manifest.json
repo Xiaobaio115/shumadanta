@@ -1,0 +1,12 @@
+{
+  "modelId": "fsrcnn-x2-v1",
+  "filename": "FSRCNN_x2.pb",
+  "sha256": "366b33f0084c7b3f2bf6724f0a2c77bca94fcec9d7b6d72389d330073b380d5c",
+  "bytes": 38973,
+  "repository": "https://github.com/Saafke/FSRCNN_Tensorflow",
+  "commit": "6a4812c4ef1c4f5947d79beafa32a05a6eb4a94d",
+  "blob": "2509b0e19b8a45ebce2ba50128e2fcb43ce8589c",
+  "license": "Apache-2.0",
+  "licenseFile": "FSRCNN-LICENSE.txt",
+  "scope": "CPU luminance-only 2x inference. Chroma and transparent boundary colors use alpha-safe linear resampling."
+}

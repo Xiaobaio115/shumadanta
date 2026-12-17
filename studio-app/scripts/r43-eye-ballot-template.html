@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>眼部状态独立复核 · 数码蛋挞</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242621;background:#f6f4ef;font:16px/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:18px}h1{margin:0;font-size:1.6rem}p{margin:8px 0}figure{margin:12px 0;background:#252624;text-align:center;color:white}figure img{display:block;max-width:100%;height:min(45vh,450px);object-fit:contain;margin:auto}figcaption{padding:4px}fieldset{margin:8px 0;border:1px solid #74766f}label{display:inline-flex;align-items:center;gap:.3em;padding:5px 12px}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{font:inherit;padding:6px 14px;color:inherit}button:focus-visible,input:focus-visible{outline:3px solid #9d4312;outline-offset:2px}#status{min-height:1.5em}
+</style><main>
+<h1>眼部状态独立复核</h1><p>按画面上的左右判断。眼睛被反光、遮挡或分辨率限制时，选“无法判断”。可翻页修正，填完两眼后导出记录。</p>
+<figure><img id="photo" alt="当前待复核人物的面部裁切"><figcaption id="position" aria-live="polite"></figcaption></figure>
+<form id="fields"></form><nav aria-label="翻页和导出"><button id="back">上一张</button><button id="next">下一张</button><button id="save">导出复核记录</button></nav><p id="status" role="status"></p>
+</main><script>
+const cases = /*CASES*/[];
+const pack = 'PACK_ID';
+const choices = [['OPEN','睁眼'],['CLOSED','闭眼'],['UNKNOWN','无法判断']];
+const answers = Object.fromEntries(cases.map(x => [x.id,[null,null]]));
+const byId = id => document.getElementById(id);
+let current = 0;
+const groups = ['画面左眼','画面右眼'].map((title,side) => {
+  const group = document.createElement('fieldset');
+  const legend = document.createElement('legend'); legend.textContent=title; group.append(legend);
+  for(const [value,text] of choices){
+    const label = document.createElement('label'); const radio = document.createElement('input');
+    radio.type='radio'; radio.name='eye-'+side; radio.value=value;
+    radio.addEventListener('change',()=>{answers[cases[current].id][side]=value;update();});
+    label.append(radio,text);group.append(label);
+  }
+  byId('fields').append(group); return group;
+});
+function update(){
+  const completed=Object.values(answers).filter(pair=>pair.every(Boolean)).length;
+  byId('status').textContent='已完成 '+completed+' / '+cases.length+' 人';
+  byId('save').disabled=completed!==cases.length;
+}
+function show(){
+  const entry=cases[current];byId('photo').src=entry.image;
+  byId('position').textContent=entry.id+' · 第 '+(current+1)+' / '+cases.length+' 人';
+  groups.forEach((group,i)=>group.querySelectorAll('input').forEach(radio=>{radio.checked=answers[entry.id][i]===radio.value;}));
+  byId('back').disabled=current===0;byId('next').disabled=current===cases.length-1;update();
+}
+byId('back').onclick=()=>{current--;show();};byId('next').onclick=()=>{current++;show();};
+byId('save').onclick=()=>{
+  const blob=new Blob([JSON.stringify({schema:1,pack,answers},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='眼部复核-'+pack+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);byId('status').textContent='已生成复核记录，请保留下载的 JSON 文件。';
+};show();
+</script></html>

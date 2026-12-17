@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {root} from './environment.mjs';
+const runDir=path.join(root,'.run','r39-build-'+randomUUID());
+fs.mkdirSync(runDir,{recursive:true});
+fs.copyFileSync(path.join(root,'scripts/build-r39-web.mjs'),path.join(runDir,'runner.mjs'));
+const log=fs.openSync(path.join(runDir,'build.log'),'wx');
+const result=spawnSync(process.execPath,[path.join(root,'scripts/rebuild-web.mjs')],{cwd:root,windowsHide:true,stdio:['ignore',log,log],env:{...process.env,TEMP:runDir,TMP:runDir,TMPDIR:runDir,NODE_COMPILE_CACHE:path.join(runDir,'node-cache'),JAVA_TOOL_OPTIONS:((process.env.JAVA_TOOL_OPTIONS||'')+' -Djava.io.tmpdir='+runDir).trim()}});
+fs.closeSync(log); console.log(JSON.stringify({runDir,status:result.status,error:result.error?.message}));
+console.log(fs.readFileSync(path.join(runDir,'build.log'),'utf8').slice(-6000));
+if(result.status!==0) process.exitCode=1;

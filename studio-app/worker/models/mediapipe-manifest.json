@@ -1,0 +1,173 @@
+{
+  "version": "mediapipe-landmarks-v1",
+  "mediapipeVersion": "0.10.32",
+  "model": {
+    "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "bytes": 3758596,
+    "file": "face_landmarker.task",
+    "license": "Apache-2.0",
+    "licenseFile": "MEDIAPIPE-LICENSE.txt"
+  },
+  "selfTest": {
+    "file": "face-landmarker-selftest.png",
+    "bytes": 66512,
+    "sha256": "fd64e5eba1c234ac4c0837189ac607e7b1efb6fa7f5f023194fb377ec07f98eb",
+    "sourceFile": "verification/r8-model/astronaut.png",
+    "sourceSha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+    "cropBox": [
+      132,
+      28,
+      314,
+      211
+    ],
+    "sourceUrl": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/astronaut.png",
+    "credit": "NASA / Eileen Collins; public domain / no known copyright restrictions; technical self-test only, no endorsement",
+    "license": "Public domain / no known copyright restrictions (upstream image documentation)",
+    "licenseEvidence": {
+      "sourceUrl": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/_fetchers.py",
+      "sourceSha256": "e5eed57009b9cf54911e286d194a66a706768d9c46e4c9479854e2d9968d97cd",
+      "function": "astronaut",
+      "lines": [
+        405,
+        424
+      ],
+      "statement": "No known copyright restrictions, released into the public domain.",
+      "originalCollection": "NASA Great Images database",
+      "originalPhotoUrl": "https://flic.kr/p/r9qvLn"
+    },
+    "transformation": "Integer crop only; lossless PNG; no generated or user-provided photo",
+    "noticesFile": "MEDIAPIPE-NOTICES.md"
+  },
+  "licenseEvidence": [
+    {
+      "file": "face-blendshape-v2-model-card.pdf",
+      "sha256": "c8e9cf60a39998f4b341740623917590e050d1c97004e2de4568d84e026445ae",
+      "url": "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Blendshape%20V2.pdf",
+      "license": "Apache-2.0",
+      "statement": "LICENSED UNDER: Apache License, Version 2.0"
+    },
+    {
+      "file": "face-detector-model-card.pdf",
+      "sha256": "cd335c06fc0de7807cd815a0777a697932598bcdb28fa98adaaabf847485f758",
+      "url": "https://storage.googleapis.com/mediapipe-assets/MediaPipe%20BlazeFace%20Model%20Card%20(Short%20Range).pdf",
+      "license": "Apache-2.0",
+      "statement": "LICENSED UNDER: Apache License, Version 2.0"
+    },
+    {
+      "file": "face-mesh-v2-model-card.pdf",
+      "sha256": "c6add060f4ebfb37b2690136b6c711c7e5fcb7038baa2649ae3338b83979565a",
+      "url": "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf",
+      "license": "Apache-2.0",
+      "statement": "LICENSED UNDER: Apache License, Version 2.0"
+    }
+  ],
+  "schemaVersion": 1,
+  "verifiedDate": "2026-11-26",
+  "runtime": {
+    "python": "3.12.13",
+    "platform": "Windows AMD64",
+    "numpy": "2.3.5",
+    "pillow": "12.0.0",
+    "opencvPythonHeadless": "4.13.0.92",
+    "delegate": "CPU",
+    "runningMode": "IMAGE",
+    "numFacesPerCrop": 1,
+    "cropMaxEdge": 512,
+    "cropExpansion": 1.6,
+    "minFaceDetectionConfidence": 0.5,
+    "minFacePresenceConfidence": 0.5,
+    "blendshapesOutput": false,
+    "transformationMatricesOutput": false,
+    "opencvThreads": 1,
+    "opencvOpenCL": false,
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "mediapipeInternalThreadCount": "not exposed by this Tasks API; environment settings are not a total thread cap"
+  },
+  "license": {
+    "spdx": "Apache-2.0",
+    "file": "MEDIAPIPE-LICENSE.txt",
+    "sha256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+    "sourceUrl": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/v0.10.32/LICENSE",
+    "noticesFile": "MEDIAPIPE-NOTICES.md"
+  },
+  "components": [
+    {
+      "file": "face_detector.tflite",
+      "bytes": 229746,
+      "sha256": "b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f",
+      "license": "Apache-2.0",
+      "licenseEvidence": "face-detector-model-card.pdf",
+      "note": "Official component model card names Apache License Version 2.0"
+    },
+    {
+      "file": "face_landmarks_detector.tflite",
+      "bytes": 2553590,
+      "sha256": "c7d54204ce0448474c7f3fa9af494787c0965cbdd6f20fc72867e43046bd43d5",
+      "license": "Apache-2.0",
+      "licenseEvidence": "face-mesh-v2-model-card.pdf",
+      "note": "Official component model card names Apache License Version 2.0"
+    },
+    {
+      "file": "geometry_pipeline_metadata_landmarks.binarypb",
+      "bytes": 19376,
+      "sha256": "bdbcda96dfcb7da883da124aaa2c55dee49770d934f0fcc71747f8c21bdc75b4",
+      "license": "Apache-2.0",
+      "licenseEvidence": "MEDIAPIPE-LICENSE.txt",
+      "note": "Bundled geometry metadata; no separate model card"
+    },
+    {
+      "file": "face_blendshapes.tflite",
+      "bytes": 955312,
+      "sha256": "4f36dded049db18d76048567439b2a7f58f1daabc00d78bfe8f3ad396a2d2082",
+      "license": "Apache-2.0",
+      "licenseEvidence": "face-blendshape-v2-model-card.pdf",
+      "note": "Official component model card names Apache License Version 2.0"
+    }
+  ],
+  "wheel": {
+    "file": "mediapipe-0.10.32-py3-none-win_amd64.whl",
+    "sha256": "438d98977a4e1b0f88070ad16537a328912f847ce9debf236da047b0b483cbfd"
+  },
+  "dependencyPolicy": {
+    "requirementsFile": "../requirements-landmarks.txt",
+    "installArguments": [
+      "--no-deps"
+    ],
+    "preserve": [
+      "numpy==2.3.5",
+      "Pillow==12.0.0",
+      "opencv-python-headless==4.13.0.92"
+    ],
+    "knownPipCheckFailure": "mediapipe 0.10.32 requires opencv-contrib-python, which is not installed.",
+    "reason": "Verified headless cv2 substitution for FaceLandmarker; do not install another cv2 distribution over baseline."
+  },
+  "segmentation": {
+    "file": "selfie_multiclass_256x256.tflite",
+    "url": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite",
+    "sha256": "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0",
+    "bytes": 16371837,
+    "license": "Apache-2.0",
+    "licenseEvidence": "MEDIAPIPE-LICENSE.txt",
+    "downloaded": "2026-11-26",
+    "classes": {
+      "0": "background",
+      "1": "hair",
+      "2": "body-skin",
+      "3": "face-skin",
+      "4": "clothes",
+      "5": "accessory"
+    },
+    "confidenceMasks": 6,
+    "measuredOutputSize": [
+      512,
+      512
+    ],
+    "measuredInputCap": 1024,
+    "delegate": "CPU",
+    "runningMode": "IMAGE",
+    "privacy": "Pixels are processed locally; no upload, no identity data retained.",
+    "note": "Upstream path uses /latest, so this manifest pins the exact bytes and SHA256 that were verified; a changed upstream file fails the worker check instead of being used silently."
+  }
+}

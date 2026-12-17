@@ -1,0 +1,123 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createPinia, disposePinia, setActivePinia } from "pinia";
+import { setImmediate } from "node:timers/promises";
+import { api } from "../src/api/client";
+import { useEditor } from "../src/stores/editor";
+import { useMasks } from "../src/stores/masks";
+import { useWorkspace } from "../src/stores/workspace";
+import { useEasyRepair } from "../src/stores/easy-repair";
+import { useUi } from "../src/stores/ui";
+import { clone, recipeHash } from "../src/domain/recipe";
+import { createLocal } from "../src/domain/creative";
+import { newRepairLayer, repairSource } from "../src/domain/easy-repair";
+import { photoFixture } from "./face-detection.fixture";
+import type { Job } from "../src/api/types";
+let pinia: ReturnType<typeof createPinia>;
+beforeEach(async () => {
+  vi.useFakeTimers(); pinia = createPinia(); setActivePinia(pinia);
+  const storage = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value), removeItem: (key: string) => storage.delete(key) });
+  useWorkspace().projectId = "project"; useWorkspace().mode = "creative";
+  vi.spyOn(api, "photo").mockImplementation(async id => clone(photoFixture(id).photo));
+  vi.spyOn(api, "revisions").mockImplementation(async id => ({ items: [clone(photoFixture(id).revision)] }));
+  vi.spyOn(api, "cancel").mockResolvedValue({} as Job); vi.spyOn(useUi(), "ask").mockResolvedValue("apply");
+  await useEditor().open("p1"); useEasyRepair().enter();
+});
+afterEach(async () => {
+  for (const doc of Object.values(useEditor().documents)) if (doc.dirty) await recipeHash(doc.draft);
+  await setImmediate(); disposePinia(pinia); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers();
+});
+describe("R34 repair draft workflow", () => {
+  it("opening the tool writes nothing, starting creates one harmless small layer", () => {
+    const editor = useEditor(), repair = useEasyRepair();
+    expect(editor.active!.dirty).toBe(false);
+    repair.start(); expect(repair.layers).toHaveLength(1);
+    expect(repair.selected!.params).toEqual({ amount: 1, sourceOffsetX: 0, sourceOffsetY: 0, method: "BOUNDARY_V2" });
+    expect(useMasks().tool).toBe("draw");
+    editor.undoDraft(); expect(repair.layers).toHaveLength(0);
+    editor.redoDraft(); expect(repair.layers).toHaveLength(1);
+  });
+  it("commits range, source and intensity to reversible draft steps with no apply button", () => {
+    const repair = useEasyRepair(), editor = useEditor(), masks = useMasks(); repair.start();
+    repair.setRange({ ...repair.selected!.mask, x1: .2, x2: .26, y1: .3, y2: .36 });
+    expect(masks.sampling).toBe(true);
+    repair.setSource({ x: .7, y: .5 }); const source = clone(repair.selected!.params);
+    expect(masks.sampling).toBe(false);
+    repair.amount(.42); expect(repair.selected!.params.amount).toBe(.42);
+    editor.undoDraft(); expect(repair.selected!.params).toEqual(source);
+    editor.redoDraft(); expect(repair.selected!.params.amount).toBe(.42);
+    const before = clone(editor.active!.draft); repair.amount(NaN); repair.amount(2);
+    expect(editor.active!.draft).toEqual(before);
+    repair.view(); expect(masks.editing).toBe(false);
+  });
+  it("switches method in one reversible draft step and does not upgrade legacy recipes on open", () => {
+    const editor = useEditor(), repair = useEasyRepair(); repair.start();
+    const boundary = clone(editor.active!.draft);
+    repair.method("CLONE");
+    expect(Object.hasOwn(repair.selected!.params, "method")).toBe(false);
+    const legacy = clone(editor.active!.draft);
+    repair.leave(); repair.enter(); expect(editor.active!.draft).toEqual(legacy);
+    repair.method("BOUNDARY_V3"); repair.method("TEXTURE_V3"); expect(editor.active!.draft).toEqual(legacy);
+    editor.undoDraft(); expect(editor.active!.draft).toEqual(boundary);
+    editor.redoDraft(); expect(editor.active!.draft).toEqual(legacy);
+    repair.method("BOUNDARY_V2"); expect(editor.active!.draft).toEqual(boundary);
+    repair.method("TEXTURE_V2"); const v2 = clone(editor.active!.draft);
+    expect(repair.selected!.params.method).toBe("TEXTURE_V2");
+    repair.leave(); repair.enter(); useWorkspace().mode = "studio"; useWorkspace().mode = "creative";
+    expect(editor.active!.draft).toEqual(v2);
+    editor.undoDraft(); expect(editor.active!.draft).toEqual(boundary);
+    editor.redoDraft(); expect(editor.active!.draft).toEqual(v2);
+  });
+  it.each(["BOUNDARY_V1", "TEXTURE_V1"] as const)("preserves existing %s across mode switches and unrelated edits; upgrading is reversible", method => {
+    const editor = useEditor(), repair = useEasyRepair(), masks = useMasks();
+    const legacy = newRepairLayer("legacy"); legacy.params.method = method;
+    editor.update(recipe => { recipe.localAdjustments.push(legacy); });
+    repair.enter(); const before = clone(editor.active!.draft);
+    repair.leave(); repair.enter(); useWorkspace().mode = "studio"; useWorkspace().mode = "creative";
+    expect(editor.active!.draft).toEqual(before);
+    repair.amount(.4); repair.setSource({ x: .7, y: .4 });
+    expect(repair.selected!.params.method).toBe(method);
+    const edited = clone(editor.active!.draft);
+    repair.method("BOUNDARY_V2"); expect(repair.selected!.params.method).toBe("BOUNDARY_V2");
+    editor.undoDraft(); expect(editor.active!.draft).toEqual(edited);
+    editor.redoDraft(); expect(repair.selected!.params.method).toBe("BOUNDARY_V2");
+    expect(masks.selectedId).toBe(legacy.id);
+  });
+  it("does not move an earlier repair when creating and sampling another", () => {
+    const repair = useEasyRepair(); repair.start(); repair.setSource({ x: .8, y: .6 });
+    const first = clone(repair.selected!); repair.start(); repair.setSource({ x: .2, y: .3 });
+    expect(repair.layers[0]).toEqual(first); expect(repair.layers[1]!.id).not.toBe(first.id);
+    repair.select(first.id); repair.setRange({ ...first.mask, x1: .1, x2: .2, y1: .2, y2: .3 });
+    expect(repairSource(repair.selected!).x).toBeCloseTo(.8);
+    expect(repairSource(repair.selected!).y).toBeCloseTo(.6);
+    const second = clone(repair.layers[1]!); repair.remove();
+    expect(repair.layers).toEqual([second]); useEditor().undoDraft(); expect(repair.layers).toHaveLength(2);
+  });
+  it("counts all local layers toward eight and preserves professional repair shapes", () => {
+    const repair = useEasyRepair(), editor = useEditor();
+    editor.update(recipe => { recipe.localAdjustments = Array.from({ length: 8 }, (_, i) => ({ ...createLocal(i % 2 ? "LOCAL_BLUR" : "LOCAL_HEAL", "BRUSH"), id: "existing-" + i })); });
+    const before = clone(editor.active!.draft); expect(repair.canAdd).toBe(false);
+    repair.start(); expect(editor.active!.draft).toEqual(before); expect(useMasks().message).toContain("最多8");
+    expect(repair.layers).toHaveLength(0);
+  });
+  it("does not normalize old source offsets on enter, mode switches or source cancel", () => {
+    const repair = useEasyRepair(), editor = useEditor(), masks = useMasks();
+    const legacy = newRepairLayer("old"); legacy.params.sourceOffsetX = .8;
+    editor.update(recipe => recipe.localAdjustments.push(legacy));
+    repair.leave(); const before = clone(editor.active!.draft); repair.enter(); repair.sample();
+    masks.finishEditing(); expect(masks.sampling).toBe(false);
+    expect(editor.active!.draft).toEqual(before);
+    useWorkspace().mode = "studio"; expect(repair.simple).toBe(false);
+    expect(editor.active!.draft).toEqual(before);
+  });
+  it("leaving the tool and switching photo stop sampling without rewriting another photo", async () => {
+    const repair = useEasyRepair(), masks = useMasks(); repair.start(); repair.sample();
+    const before = clone(useEditor().active!.draft);
+    repair.leave(); expect(masks.editing).toBe(false); expect(masks.sampling).toBe(false);
+    repair.enter(); repair.sample(); await useEditor().open("p2");
+    expect(masks.sampling).toBe(false); expect(masks.editing).toBe(false);
+    expect(repair.setSource({ x: .8, y: .8 })).toBe(false);
+    expect(useEditor().documents.p1!.draft).toEqual(before);
+    expect(useEditor().documents.p2!.draft.localAdjustments).toEqual([]);
+  });
+});

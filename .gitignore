@@ -1,0 +1,57 @@
+studio-app/.venv/
+studio-app/.runtime/
+studio-app/.cache/
+studio-app/.run/
+studio-app/data/
+studio-app/frontend/node_modules/
+studio-app/frontend/dist/
+studio-app/backend/target/
+**/__pycache__/
+**/.pytest_cache/
+.idea/
+*.log
+
+# Generated data and caches
+**/.run/
+**/.venv/
+**/.runtime/
+**/node_modules/
+**/target/
+**/dist/
+**/__pycache__/
+**/.pytest_cache/
+**/test-results/
+
+# Historical release bundles and packaged runtime copies
+studio-app/releases/
+studio-app/src-tauri/resources/runtime/
+studio-app/src-tauri/resources/backend/
+studio-app/src-tauri/resources/worker/
+
+# Large generated verification data; keep verification source, reports, and small fixtures
+studio-app/verification/**/data/
+studio-app/verification/**/*.zip
+studio-app/verification/**/*.npy
+
+# Local review exports
+outputs/
+# Generated browser traces and large verification renders
+**/trace.zip
+studio-app/verification/**/*-full.png
+studio-app/verification/**/rgba-*-native.png
+studio-app/verification/**/original-decoded.png
+studio-app/verification/**/*.arw
+studio-app/verification/**/*.nef
+studio-app/verification/**/*.npz
+# Generated verification attempts and cached installers
+studio-app/verification/**/attempt-*/
+studio-app/verification/r11-model/wheels/
+
+# Generated visual test outputs
+studio-app/verification/r30-quality-matrix/*.png
+studio-app/verification/r73-local-portrait/*.png
+# Historical verification outputs and fixtures stay local
+studio-app/verification/
+studio-app/frontend/verification/
+studio-app/backend/verification/
+studio-app/worker/verification/

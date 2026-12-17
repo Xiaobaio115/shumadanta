@@ -1,0 +1,22 @@
+# Optional MediaPipe 0.10.32 runtime, deliberately use --no-deps.
+# Requires existing numpy==2.3.5, Pillow==12.0.0 and opencv-python-headless==4.13.0.92.
+# Deliberately omit opencv-contrib-python: both distributions own the cv2 namespace.
+# Tested substitution only; pip check WILL report mediapipe missing opencv-contrib-python.
+# Do not install contrib to hide that warning, or alter package metadata.
+# See verification/r11/HANDOFF.md and models/MEDIAPIPE-NOTICES.md.
+# Preserve baseline requirements and install these exact pins with --no-deps.
+mediapipe==0.10.32
+absl-py==2.3.1
+sounddevice==0.5.3
+flatbuffers==25.9.23
+matplotlib==3.10.7
+cffi==2.0.0
+pycparser==2.23
+contourpy==1.3.3
+cycler==0.12.1
+fonttools==4.60.1
+kiwisolver==1.4.9
+packaging==26.3
+pyparsing==3.2.5
+python-dateutil==2.9.0.post0
+six==1.17.0

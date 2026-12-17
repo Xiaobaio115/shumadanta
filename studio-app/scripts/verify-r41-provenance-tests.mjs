@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {randomUUID,createHash} from 'node:crypto';
+import {root} from './environment.mjs';
+const label=process.argv[2];
+if(!['before','after'].includes(label))throw new Error('Expected before or after');
+const run=path.join(root,'.run','r41-provenance-'+label+'-'+randomUUID());fs.mkdirSync(run,{recursive:true});
+const resultFile=path.join(run,'tests.json'),config=path.join(run,'vitest.config.mjs');
+// Run the final typed fixture against a frozen pre-fix store without rewriting product files.
+const baseline=label==='before'?path.join(root,'.run/r41-provenance-before-4b33a39f-405e-40f9-b558-961006b8e783/parametric-geometry.ts'):null;
+const baselinePlugin=baseline?`,plugins:[{name:'r41-frozen-store',enforce:'pre',load(id){if(id.replaceAll('\\\\','/').endsWith('/frontend/src/stores/parametric-geometry.ts'))return fs.readFileSync(${JSON.stringify(baseline)},'utf8');}}]`:'';
+const sources=['frontend/src/stores/parametric-geometry.ts','frontend/tests/r41-face-provenance.test.ts'];
+const sha=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+fs.writeFileSync(config,"import fs from 'node:fs';\nexport default { ..."+JSON.stringify({root:path.join(root,'frontend'),cacheDir:path.join(run,'cache'),test:{include:['tests/r41-face-provenance.test.ts'],environment:'node',clearMocks:true,cache:false,maxWorkers:1,minWorkers:1,watch:false,reporters:['default','json'],outputFile:{json:resultFile}}})+baselinePlugin+'};\n');
+const inputs=Object.fromEntries(sources.map(p=>[p,sha(path.join(root,p))]));
+fs.copyFileSync(baseline||path.join(root,sources[0]),path.join(run,'parametric-geometry.ts'));
+const executedStoreSha256=sha(baseline||path.join(root,sources[0]));
+const fd=fs.openSync(path.join(run,'tests.log'),'wx');
+const r=spawnSync(process.execPath,[path.join(root,'frontend/node_modules/vitest/vitest.mjs'),'run','--config',config],{cwd:path.join(root,'frontend'),windowsHide:true,stdio:['ignore',fd,fd],env:{...process.env,TEMP:run,TMP:run,TMPDIR:run}});fs.closeSync(fd);
+const report={label,finishedAt:new Date().toISOString(),runDir:path.relative(root,run).replaceAll('\\','/'),inputs,baseline:baseline?path.relative(root,baseline).replaceAll('\\','/'):null,executedStoreSha256,exitStatus:r.status,error:r.error?.message,tests:fs.existsSync(resultFile)?JSON.parse(fs.readFileSync(resultFile,'utf8')):null};
+fs.writeFileSync(path.join(run,'report.json'),JSON.stringify(report,null,2)+'\n');
+console.log(fs.readFileSync(path.join(run,'tests.log'),'utf8').slice(-11000));console.log(JSON.stringify({runDir:report.runDir,exitStatus:r.status,passed:report.tests?.numPassedTests,failed:report.tests?.numFailedTests}));
+process.exitCode=r.status??1;

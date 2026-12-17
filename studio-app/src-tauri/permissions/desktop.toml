@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-desktop-commands"
+description = "Allows the desktop shell to inspect bootstrap info and import local image paths."
+commands.allow = ["desktop_info", "import_paths"]

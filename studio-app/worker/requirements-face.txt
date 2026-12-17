@@ -1,0 +1,3 @@
+# Optional offline FACE_DETECT capability; keep the base worker pins unchanged.
+-r requirements.txt
+opencv-python-headless==4.13.0.92

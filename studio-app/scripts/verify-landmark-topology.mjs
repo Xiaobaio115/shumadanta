@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {root} from './environment.mjs';
+const require=createRequire(path.join(root,'frontend/package.json'));
+const ts=require('typescript');
+const source=fs.readFileSync(path.join(root,'frontend/src/domain/face-landmarks.ts'),'utf8');
+const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const domain=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const connections=JSON.parse(fs.readFileSync(path.join(root,'verification/r11-model/connections.json')));
+const edges=new Set(Object.values(connections.connections).flat().map(e=>e.slice().sort((a,b)=>a-b).join(':')));
+const mesh=Array.from({length:478},(_,i)=>[i,0]);
+const checks=domain.meshContours({mesh}).map((line,i)=>{const ids=line.split(' ').map(p=>+p.split(',')[0]);return {path:i,missing:ids.slice(1).map((n,j)=>[ids[j],n].sort((a,b)=>a-b).join(':')).filter(e=>!edges.has(e))};});
+if(checks.length!==8||checks.some(c=>c.missing.length))throw Error(JSON.stringify(checks));
+const result={status:'passed',source:connections.source,paths:8,checks};
+fs.writeFileSync(path.join(root,'verification/r11-topology-check-final.json'),JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify(result));

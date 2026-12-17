@@ -1,0 +1,140 @@
+{
+  "version": "r43-a16-v2",
+  "frozenAt": "2026-11-29T03:18:51.671292+00:00",
+  "scope": "CPU output consistency on declared fixtures; not display calibration, perceptual beauty, wide-gamut editing or full A16 UI signoff",
+  "color": {
+    "space": "sRGB",
+    "outputBits": 8,
+    "rawDecode": "camera WB, linear sRGB16 then existing recipe conversion",
+    "untagged": "assume sRGB",
+    "embeddedICC": "relative-colorimetric conversion to sRGB",
+    "outputICC": "sRGB required; compare bytes ignoring creation date [24:36] only"
+  },
+  "orientation": "Normalize input EXIF once before edits; crop in oriented coordinates, clockwise quarter-turn after crop; output EXIF orientation absent or 1",
+  "sampling": {
+    "filter": "Pillow LANCZOS thumbnail; no upscaling",
+    "exact": "full render then thumbnail; compare to independent thumbnail of decoded full PNG export",
+    "fast": "thumbnail source before basic color and framing; compare to PNG export reduced to the same output dimensions; at most one pixel aspect-rounding resample; never upsample FAST to EXACT",
+    "rawFast": "effective EXACT, source-sized working dimensions; same decoded preview pixels as EXACT",
+    "transparentCropFast": "Original contains alpha<255 and non-default crop: effective EXACT, full working size; compare against EXACT thresholds."
+  },
+  "alpha": "Straight RGBA output; resize with Pillow premultiplied RGBA; exposure/color must preserve alpha. Compare alpha and composites on black, gray128, white. Include hidden red/green under alpha=0 negative control.",
+  "tolerances8bit": {
+    "fullPNGRepeat": {
+      "max": 0,
+      "mean": 0
+    },
+    "exactRGBA": {
+      "rgbMax": 0,
+      "alphaMax": 0
+    },
+    "exactRGBjpeg95": {
+      "rgbMean": 2,
+      "rgbP99": 12,
+      "rgbMax": 64
+    },
+    "fastApprox": {
+      "rgbMean": 3,
+      "rgbP99": 20,
+      "rgbMax": 96,
+      "alphaMean": 1,
+      "alphaP99": 16,
+      "alphaMax": 64
+    },
+    "jpegWhiteMatte95": {
+      "rgbMean": 2,
+      "rgbP99": 12,
+      "rgbMax": 64
+    },
+    "rawFastVsExact": {
+      "max": 0
+    },
+    "hiddenRGBComposite": {
+      "max": 0
+    }
+  },
+  "recipes": {
+    "neutral": {},
+    "exposure": {
+      "exposureEv": 0.5
+    },
+    "whiteBalance": {
+      "temperatureOffset": 0.18,
+      "tint": -0.08
+    },
+    "tones": {
+      "contrast": 0.2,
+      "highlights": -0.25,
+      "shadows": 0.2
+    },
+    "combinedCropRotate": {
+      "exposureEv": 0.35,
+      "temperatureOffset": 0.12,
+      "tint": 0.05,
+      "contrast": 0.12,
+      "highlights": -0.2,
+      "shadows": 0.15
+    }
+  },
+  "framing": {
+    "crop": {
+      "x": 0.125,
+      "y": 0.125,
+      "width": 0.75,
+      "height": 0.75
+    },
+    "rotateQuarterTurns": 1,
+    "flipX": false,
+    "flipY": false
+  },
+  "fixtures": [
+    {
+      "id": "srgb-chart",
+      "kind": "generated",
+      "size": [
+        1920,
+        1280
+      ],
+      "content": "24 labeled-by-position sRGB patches, smooth gradient, one-pixel detail band; not a measured camera color chart",
+      "orientation": 1
+    },
+    {
+      "id": "transparent-chart",
+      "kind": "generated",
+      "size": [
+        1920,
+        1280
+      ],
+      "alpha": "opaque, 0..255 ramp, binary circle, transparent stripes",
+      "orientation": 1
+    },
+    {
+      "id": "oriented-chart",
+      "kind": "generated JPEG quality95",
+      "size": [
+        1920,
+        1280
+      ],
+      "orientation": 6
+    },
+    {
+      "id": "nikon-d90",
+      "path": "verification/r23-samples/nikon-d90.nef",
+      "sha256": "9eb3daa4e3d1c1614bccc4c6d136c4166960f936f17c437cc4d11a5786b2df06",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "summer-hat",
+      "path": "verification/r23-samples/summer-hat.arw",
+      "sha256": "3c4141424ae2a296f050a2ba34581c93eba5dcec9f3573e529c44362cbce9dd5",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "matrix": "Generated fixtures: five recipes at maxEdge=512 plus combinedCropRotate at1600. RAW: combinedCropRotate at1600. Each: fullPNG export repeated in a fresh Python process, EXACT and FAST. Transparent case JPEG white-matte export. Save recipe/input/output hashes.",
+  "failurePolicy": "Retain failed outputs; do not change tolerances after measurement. Fix product or leave failing row open. Engineering bounds for this finite set, not an industry certification.",
+  "supersedes": {
+    "path": "R43-A16-COLOR-TOLERANCES.json",
+    "sha256": "22bb276fd03c08962b4602720aa83eb6661ce60e9bb3f19ea841acb31a9c152f",
+    "reason": "Product fix: cropped source transparency now falls back to EXACT. Numeric tolerances, fixtures and recipes unchanged. Also correct oracle to thumbnail with original maxEdge, avoiding a second rounded aspect constraint."
+  }
+}

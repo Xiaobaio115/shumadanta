@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "r43-detail-holdout-v3",
+  "date": "2026-12-01",
+  "purpose": "Freeze narrowed, still untuned evaluation before any successful neutral RAW export or candidate outputs. One positive texture/compression sample; Sony retained only as negative production-limit evidence.",
+  "sources": [
+    {
+      "id": "panasonic-rowan",
+      "sourceUrl": "https://discuss.pixls.us/t/sorbus-aucuparia-italian-ikebana-with-a-scent-of-japan/35140",
+      "expectedExtension": ".rw2",
+      "expectedLicense": "CC0",
+      "expectedScene": "rowan tree, red berries and background landscape",
+      "sourceRole": "new fine-texture evaluation scene"
+    }
+  ],
+  "eligibility": {
+    "maxFileBytes": 104857600,
+    "maxPixels": 25000000,
+    "noPortraitRequirement": true,
+    "excluded": "Nudity, previously excluded files, and any r25 contact sheet. Do not relax production limits to admit a sample. Replace in a NEW protocol version if ineligible; keep failed receipts."
+  },
+  "threadEnvironment": {
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  },
+  "variants": [
+    {
+      "id": "neutral",
+      "detail": {}
+    },
+    {
+      "id": "base35",
+      "detail": {
+        "denoise": 0.35
+      }
+    },
+    {
+      "id": "chroma75",
+      "detail": {
+        "colorDenoise": {
+          "method": "CHROMA_LOCAL_V1",
+          "amount": 0.75
+        }
+      }
+    }
+  ],
+  "degradations": [
+    {
+      "id": "luma12",
+      "type": "add shared RGB Gaussian noise",
+      "seed": 431201,
+      "sigmaCodeValues": 12,
+      "clipping": "round and clamp to uint8"
+    },
+    {
+      "id": "jpeg12x30",
+      "type": "JPEG twice",
+      "quality": [
+        12,
+        30
+      ],
+      "subsampling": 2,
+      "secondGridOffset": [
+        3,
+        3
+      ],
+      "fill": "edge replication",
+      "decodedTarget": "neutral RAW-derived sRGB8; it already contains sensor noise"
+    }
+  ],
+  "processing": "Native full frame; derive synthetic variants from the same exported neutral PNG. No crop-first filtering; do not downscale for metrics.",
+  "regions": {
+    "gridCenters": [
+      0.2,
+      0.5,
+      0.8
+    ],
+    "sizePixels": 256,
+    "selection": "all 9 fixed grid centers, floor(center*dimension)-128 clamped inside image, no post-result selection"
+  },
+  "automatedChecks": [
+    "SHA256 for source, protocol, runner, dependency versions, and production source snapshot; old receipts unchanged",
+    "actual production RAW ingest and full PNG export succeed within unchanged Limits; dimensions, direction, and sRGB ICC present",
+    "neutral export repeated with exact RGBA pixel equality; file hash need not match ICC creation timestamps",
+    "chroma75 encoded luminance max absolute change <= 1.01 versus neutral; input pixels unchanged",
+    "all exported/candidate frame sizes, alpha, and ICC remain unchanged; isolated data only"
+  ],
+  "controlledSignals": {
+    "reference": "RAW-derived neutral image, NOT a clean sensor reference",
+    "metrics": [
+      "RGB RMSE",
+      "encoded-luminance RMSE",
+      "luminance-gradient error MAE"
+    ],
+    "candidateSignalGate": "luminance RMSE <= 0.90 * degraded RMSE AND luminance-gradient error <= degraded error. Evaluate each sample and each degradation separately; never average away a failing cell. This gate alone is not perceptual acceptance."
+  },
+  "review": {
+    "magnification": "100% native pixels; scaled overview only for orientation",
+    "compare": [
+      "grain versus retained fine texture",
+      "edge halos and block boundaries",
+      "false colour and flattened foliage/architecture detail",
+      "shadow blotches and colour shifts"
+    ],
+    "values": [
+      "acceptable",
+      "unacceptable",
+      "uncertain"
+    ],
+    "independentHumanStatus": "pending",
+    "agentReviewIsHumanAcceptance": false,
+    "stageClosure": false
+  },
+  "consumptionRule": "After first evaluation these sources are disclosed baseline samples. Do not tune on them and still call them unseen; future tuning requires a new sealed batch for independent acceptance.",
+  "supersedes": {
+    "path": "contracts/R43-DETAIL-HOLDOUT-v2.json",
+    "sha256": "4fddc53baaa1e55dd9fab0a728a30b62deeb1f9535f694f5fb5d11ba334cfa18",
+    "reason": "Sony RAW usable pixels exceed existing 25MP limit. Remove from positive cohort before successful prepare/evaluation. Scoring, strengths, limits and fixed regions unchanged. New high-ISO positive sample remains missing."
+  },
+  "excludedBeforeEvaluation": [
+    {
+      "id": "sony-indoor",
+      "reason": "IMAGE_TOO_LARGE",
+      "evidence": ".run/r43-detail-eligibility-4570ade5-aa37-4df9-8d6f-902e14700c20/report.json",
+      "correctedScene": "Architecture/lawn with clothed visitors according to source text; no image review performed."
+    }
+  ]
+}

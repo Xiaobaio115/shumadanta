@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "yunet-2023mar",
+  "analysisVersion": "yunet-face-v1",
+  "file": "face_detection_yunet_2023mar.onnx",
+  "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+  "bytes": 232589,
+  "license": "MIT",
+  "licenseFile": "YUNET-LICENSE.txt",
+  "repository": "https://github.com/opencv/opencv_zoo",
+  "commit": "48b10fa505aeb51fbd127fc60a5c660040e823b7",
+  "sourcePath": "models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+  "runtime": "opencv-python-headless==4.13.0.92",
+  "use": "Local CPU face candidate localization only; no identity recognition, skin segmentation, or body detection"
+}

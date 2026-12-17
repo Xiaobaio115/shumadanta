@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "r43-jpeg-repair-development-v1",
+  "date": "2026-12-01",
+  "purpose": "Bounded CPU-only JPEG repair development experiment. Not a held-out or product acceptance run.",
+  "baseline": {
+    "path": ".run/r43-detail-holdout-39b9e47a-7293-4d50-af91-10e08628b693/report.json",
+    "sha256": "7019529c2d97224497d3bdd80cbfc85175009ca5b0d71fe81fd7fd4c1539697b"
+  },
+  "sources": [
+    "panasonic-rowan (disclosed development sample)",
+    "deterministic synthetic edges, thin lines, low-contrast textures, saturated boundaries and ramps"
+  ],
+  "candidates": [
+    {
+      "id": "bilateral12",
+      "method": "bilateral",
+      "radius": 2,
+      "spatialSigma": 1.2,
+      "rangeSigma": 12.0
+    },
+    {
+      "id": "bilateral20",
+      "method": "bilateral",
+      "radius": 3,
+      "spatialSigma": 1.5,
+      "rangeSigma": 20.0
+    },
+    {
+      "id": "dct6",
+      "method": "dct-firm",
+      "lumaThreshold": 6.0,
+      "chromaThreshold": 10.0,
+      "firmRatio": 3.0,
+      "block": 8,
+      "stride": 4
+    },
+    {
+      "id": "dct10",
+      "method": "dct-firm",
+      "lumaThreshold": 10.0,
+      "chromaThreshold": 16.0,
+      "firmRatio": 3.0,
+      "block": 8,
+      "stride": 4
+    }
+  ],
+  "frozenParameters": true,
+  "postResultTuning": "No tuning in this run. Any further experiment requires a new protocol and retains all failures.",
+  "processing": {
+    "fullFrame": true,
+    "noResize": true,
+    "nativeNegativeControl": true,
+    "degradation": "Reuse exact baseline jpeg12x30 bytes; generated controls use identical q12 -> pad3 -> q30 -> crop degradation.",
+    "colour": "sRGB8 encoded; bilateral joint RGB squared distance averaged over channels; DCT Y=0.2126R+0.7152G+0.0722B, Cb=(B-Y)/1.8556, Cr=(R-Y)/1.5748, preserve DC, firm shrink AC, squared-sine overlap weights; no claim to reproduce published implementation."
+  },
+  "gates": {
+    "jpegFullFrame": "luma RMSE <=0.9*input AND luma gradient error <=input AND RGB RMSE <=input, per scene",
+    "jpegRegions": "all nine fixed 256px regions: luma RMSE <=1.02*input; no averaging away failures",
+    "nativePhoto": "luma RMSE <=1.2 AND luma gradient error <=0.75 versus untreated native development reference",
+    "syntheticClean": "each clean control: luma RMSE <=1.2 AND luma gradient error <=0.75; thin-line and low-contrast-texture projected contrast retained in [0.90,1.10]",
+    "technical": "input unmodified; exact dimensions/mode/ICC; deterministic; no stripe seams; constant preservation; only RGB accepted in isolated prototype",
+    "resources": "each actual compute child <=300s and sampled peak RSS <=2GiB; unchanged 100MiB input and 25MP limits",
+    "promotion": "All numeric/control gates and visual review required before new unseen sample evaluation. Product integration additionally requires independent validation; no automatic promotion."
+  },
+  "review": {
+    "regions": "all nine baseline grid regions, 100% pixels",
+    "agentReviewIsIndependentHuman": false,
+    "independentHuman": "pending",
+    "stageClosure": false
+  },
+  "operatingConstraints": {
+    "concurrency": 1,
+    "networkDuringCompute": false,
+    "productionWrites": false,
+    "visibleApps": false
+  },
+  "methodReferences": [
+    {
+      "title": "Bilateral Filtering for Gray and Color Images",
+      "authors": "Carlo Tomasi, Roberto Manduchi",
+      "year": 1998,
+      "doi": "10.1109/ICCV.1998.710815",
+      "url": "https://vision.soe.ucsc.edu/node/77"
+    },
+    {
+      "title": "DCT Image Denoising: a Simple and Effective Image Denoising Algorithm",
+      "authors": "Guoshen Yu, Guillermo Sapiro",
+      "year": 2011,
+      "doi": "10.5201/ipol.2011.ys-dct",
+      "url": "https://www.ipol.im/pub/art/2011/ys-dct/"
+    }
+  ],
+  "implementationOrigin": "New NumPy/Pillow implementation from mathematical definitions; no external implementation copied or new dependency installed."
+}

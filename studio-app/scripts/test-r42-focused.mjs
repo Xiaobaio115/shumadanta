@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { root } from './environment.mjs';
+const run = path.join(root,'.run','r42-focused-'+randomUUID()); fs.mkdirSync(run,{recursive:true});
+const config = path.join(run,'vitest.config.mjs');
+fs.writeFileSync(config,'export default '+JSON.stringify({root:path.join(root,'frontend'),cacheDir:path.join(run,'cache'),test:{include:process.argv.slice(2),environment:'node',clearMocks:true,cache:false,maxWorkers:1,minWorkers:1,reporters:['default','json'],outputFile:{json:path.join(run,'results.json')}}})+';\n');
+const fd=fs.openSync(path.join(run,'test.log'),'wx');
+const result=spawnSync(process.execPath,[path.join(root,'frontend/node_modules/vitest/vitest.mjs'),'run','--config',config],{cwd:path.join(root,'frontend'),windowsHide:true,stdio:['ignore',fd,fd],env:{...process.env,TEMP:run,TMP:run,TMPDIR:run,NODE_COMPILE_CACHE:path.join(run,'node-cache')}}); fs.closeSync(fd);
+console.log(fs.readFileSync(path.join(run,'test.log'),'utf8').slice(-7000)); console.log(run); process.exitCode=result.status??1;

@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "enabled": true,
+  "curves": {
+    "master": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "red": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "green": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "blue": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ]
+  },
+  "hsl": {
+    "red": {
+      "hue": 0,
+      "saturation": 0,
+      "lightness": 0
+    },
+    "orange": {
+      "hue": 0,
+      "saturation": 0,
+      "lightness": 0
+    },
+    "yellow": {
+      "hue": 0,
+      "saturation": 0,
+      "lightness": 0
+    },
+    "green": {
+      "hue": 0,
+      "saturation": 0,
+      "lightness": 0
+    },
+    "aqua": {
+      "hue": 0,
+      "saturation": 0,
+      "lightness": 0
+    },
+    "blue": {
+      "hue": 0,
+      "saturation": 0,
+      "lightness": 0
+    },
+    "purple": {
+      "hue": 0,
+      "saturation": 0,
+      "lightness": 0
+    },
+    "magenta": {
+      "hue": 0,
+      "saturation": 0,
+      "lightness": 0
+    }
+  },
+  "grading": {
+    "shadows": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "midtones": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "highlights": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    }
+  },
+  "lut": null,
+  "vignette": 0,
+  "grain": 0,
+  "grainSeed": 0
+}

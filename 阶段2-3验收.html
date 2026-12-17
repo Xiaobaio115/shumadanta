@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>阶段 2–3 验收记录 · 数码蛋挞</title>
+<style>
+:root{color-scheme:light;--ink:#182f2c;--muted:#546563;--line:#d7dfda;--accent:#086355;--paper:#f6f7f3;--wash:#e3f1ea;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,fieldset,legend{margin:0;padding:0}h1{font-size:19px}h2{font-size:28px;letter-spacing:.025em;line-height:1.35}h3,legend{font-size:18px;font-weight:650}p{margin-top:7px}small,.hint,.code{font-size:14px;color:var(--muted)}.code{font-variant-numeric:tabular-nums;letter-spacing:.06em}button,input,select,textarea{font:inherit;color:inherit;max-width:100%;border-radius:6px;background:var(--white);border:1px solid #aebdb7;padding:8px 12px;min-width:0}button,select,summary,input[type=radio]{cursor:pointer}button{font-weight:600;line-height:1.55}button:hover{background:var(--wash)}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{background:#04493e}input,select,textarea{width:100%;margin-top:5px}textarea{display:block;resize:vertical;min-height:78px}input::placeholder,textarea::placeholder{color:#62736f}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px;font-weight:600}a:hover{text-decoration-thickness:2px}a[target]::after{content:' ↗';font-size:13px} :focus-visible{outline:3px solid #aa5300;outline-offset:3px}h2:focus{outline:none} [hidden]{display:none!important}
+.skip{position:absolute;left:8px;top:-100px;background:#fff;padding:10px;z-index:2}.skip:focus{top:8px}header{border-bottom:1px solid var(--line);background:#fff}.bar,.frame{width:min(1130px,94%);margin:auto}.bar,.brand,.tools,.row,.foot,.sectionHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar,.foot,.row,.sectionHead{justify-content:space-between}.bar{padding:17px 0}.brand svg{width:32px;color:var(--accent)}.brand b{font-size:17px;letter-spacing:.06em}.brand span{width:1px;height:19px;background:var(--line)}.tools button{font-size:15px}.tools{gap:9px}.tools small{margin-right:5px}#message:not(:empty){width:min(1130px,94%);margin:auto;padding:8px 0;color:var(--accent);font-size:15px}#message.problem{color:#963c18}
+.frame{display:grid;grid-template-columns:214px minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start;padding:31px 0 65px}aside{position:sticky;top:20px}.rail{display:grid;gap:4px;margin:14px 0 20px}.rail button{display:flex;align-items:center;gap:10px;text-align:left;border:0;width:100%;background:transparent;padding:11px 10px;font-size:15px;font-weight:500}.rail span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.rail button:hover{background:#edf0ec}.rail button[aria-current=page]{background:#dcece4;color:#064e41;font-weight:700}.rail small{margin-left:auto;font-size:13px}.meter{height:4px;background:#dce4df;margin:10px 0}.meter i{display:block;height:100%;background:var(--accent)}aside .hint{border-top:1px solid var(--line);padding-top:14px}.mobile{display:none}main{min-width:0}.intro{max-width:48em;color:#465b57;margin:9px 0 20px}.sectionHead .code{color:var(--accent);font-weight:600}.sheet{background:white;border:1px solid var(--line);border-radius:10px;padding:0 clamp(16px,2.3vw,30px);margin:18px 0}.sheet>section,fieldset,details{border:0;min-width:0;padding:22px 0}.sheet>*+*{border-top:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 20px;margin-top:14px}.wide{grid-column:1/-1}label{display:block;font-size:15px;font-weight:550}label input,label textarea,label select{font-weight:400}.sources{border-left:3px solid var(--accent);padding:4px 18px;margin:22px 0}.sources a{display:inline-block}.sources div+div{margin-top:8px}.sources small{margin-left:12px}summary{color:var(--accent);font-weight:600}legend{float:left;width:100%}legend+p{clear:both;padding-top:5px;color:#475e58}legend small{font-weight:500;margin-left:12px}.choices{display:flex;gap:8px;margin:14px 0 11px;flex-wrap:wrap}.choices label{cursor:pointer;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:6px;border:1px solid #bbc9c1}.choices label:has(:checked){background:var(--wash);border-color:var(--accent);color:#064e41}.choices input{accent-color:var(--accent);width:16px;height:16px;margin:0}.note{background:#edf2eb;padding:14px 18px;border-radius:6px;margin:14px 0;font-size:15px}.step{display:grid;grid-template-columns:1fr 158px;align-items:center;gap:8px 16px;margin-top:18px}.step input{margin:0}.foot{margin-top:24px}.foot small{flex:1;text-align:center}dialog{max-width:min(440px,92%);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:24px}dialog::backdrop{background:#0e292860}dialog .tools{margin-top:22px;justify-content:flex-end}#hostLinks{margin-bottom:0}.guide{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}
+@media(max-width:860px),(max-height:610px){.frame{display:block;padding:18px 0 40px}aside{position:static;margin-bottom:24px}.rail,aside .hint{display:none}.mobile{display:block}.mobile select{display:block}.bar{padding:12px 0}.tools small{display:none}.sectionHead h2{font-size:24px}}
+@media(max-width:560px){.bar,.frame{width:91%}.grid,.step{grid-template-columns:1fr}.grid{gap:12px}.brand{gap:8px}.brand b{font-size:15px}.brand svg{width:26px}h1{font-size:17px}.sources small,legend small{display:block;margin:3px 0}.choices{gap:5px}.choices label{padding:7px 8px;font-size:14px}.foot small{order:3;flex-basis:100%}.sheet>section,fieldset,details{padding:17px 0}.tools{width:100%}.tools button{flex:1}.step{gap:6px}.sectionHead{gap:4px}}
+@media(forced-colors:active){.rail button[aria-current=page],.choices label:has(:checked){outline:2px solid Highlight}}
+#photoCheck canvas{display:block;max-width:100%;max-height:220px;width:auto;height:auto;background:#eef0ed;margin:12px 0}
+#photoCheck .tools{margin-top:12px}#photoStatus{font-size:15px}#photoStatus.problem{color:#963c18}
+</style>
+</head>
+<body>
+<a class="skip" href="#heading">跳到当前记录</a>
+<header><div class="bar">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="16" cy="16" r="14"/><path d="M2 16h8l6-10m14 10h-8l-6 10M9 4l4 7h12M23 28l-4-7H7M9 28l4-7-6-10M23 4l-4 7 6 10"/></svg><b>数码蛋挞</b><span></span><h1>阶段 2–3 验收记录</h1></div>
+  <div class="tools"><small id="memory">仅本页暂存</small><input type="file" hidden id="file" accept=".json,application/json"><button id="load">载入 JSON</button><button id="save" class="primary">导出 JSON</button></div>
+</div><div role="status" aria-live="polite" id="message"></div></header>
+<noscript>请在启用 JavaScript 的浏览器中打开本地文件。</noscript>
+<div class="frame">
+<aside>
+  <div class="row"><b>记录进度</b><small id="count"></small></div><div class="meter" aria-hidden="true"><i id="bar"></i></div>
+  <nav class="rail" aria-label="验收项目" id="rail"></nav>
+  <label class="mobile">切换项目<select id="jump"></select></label>
+  <p class="hint">进度仅统计手动选择了通过或不通过的项目。个人记录不构成签收，也不改变阶段退出条件。</p>
+</aside>
+<main>
+  <div class="sectionHead"><h2 id="heading" tabindex="-1">开始记录</h2><span id="sectionCode" class="code"></span></div>
+  <div id="start">
+    <p class="intro">请由本人主动开始，每人每次试用单独记录。只填实际检查过的内容，缺少素材或条件的项目保留“未测”。刷新或关闭前，请先导出 JSON。</p>
+    <div class="sheet">
+      <section><h3>匿名信息</h3><p class="hint">请用代号，避免填写真名、联系方式、含用户名的路径或照片个人信息。</p>
+        <div class="grid">
+          <label>评审代号<input id="reviewer" maxlength="60" autocomplete="off"></label>
+          <label>评审日期<input id="date" type="date"></label>
+          <label>是否参与产品实现<select id="involved"><option value="">请选择</option><option>未参与</option><option>参与过</option></select></label>
+          <label>修图经验<input id="experience" maxlength="120" autocomplete="off"></label>
+        </div>
+      </section>
+      <section><h3>实际受测版本</h3><p class="hint">按本次运行的网页和交付收据填写。只看历史样片时留空，在具体项目注明素材版本。缺收据时版本待绑定。</p>
+        <div class="guide"><input type="file" id="buildFile" accept=".json,application/json" hidden><button id="readBuild" aria-describedby="buildHint">从本地文件读取版本</button></div>
+        <p class="hint" id="buildHint">选择 studio-app/releases/current-web-build.json。默认版本可能与已启动的服务不同，请核对后填入。</p>
+        <div class="note" id="buildPreview" hidden><p id="buildSummary"></p>
+          <div id="buildConflict" hidden><p id="versionWarning">已有评审内容使用其他版本信息。请先导出原记录。若要测试新版本，请另开本页填写，避免沿用旧评分。</p>
+            <label><input type="checkbox" id="correctBuild" aria-describedby="versionWarning"> 我是在更正同一次试用的版本信息，保留原评分和笔记</label></div><div class="guide"><button id="applyBuild">确认受测版本并填入</button><button id="dismissBuild">取消</button></div></div>
+        <div class="grid">
+          <label>网页版本<input id="version" maxlength="100" autocomplete="off"></label>
+          <label>JAR SHA-256<input id="jar" maxlength="64" spellcheck="false" autocomplete="off"></label>
+          <label class="wide">交付收据或编号（含 Worker 和模型身份）<input id="receipt" maxlength="500" autocomplete="off"></label>
+        </div>
+      </section>
+    </div>
+    <section class="note"><strong>先分发材料，再独立观察</strong><p>首用参与者只看包内任务卡。逐眼盲测读者只看对应读者页，完成前请勿浏览其他样片、产品提示或署名。请勿把整个项目目录交给读者。</p>
+    <div class="guide"><button data-go="1">准备首用任务</button><button data-go="2">分发逐眼材料</button></div></section>
+    <p class="hint">原验收依据在“选片与人工纠正”的主持人区，独立交卷后再查看。本页不会联网、上传或自动保存。重新载入仅支持本页导出的 JSON。各阅片页、首用记录与成片分别交回，不自动合并或判定。个人观察不能关闭已知质量问题或代替阶段签收。</p>
+  </div>
+  <div id="work" hidden></div>
+  <div class="foot"><button id="back">← 上一项</button><small>仅记录个人观察，不作签收</small><button id="next" class="primary">下一项 →</button></div>
+</main>
+</div>
+<dialog id="replace" aria-labelledby="confirmTitle" aria-describedby="confirmText"><h3 id="confirmTitle">载入本页记录？</h3><p id="confirmText">此操作将替换当前页的全部填写内容。若有未导出的记录，请先取消并导出。载入不核验评审身份或结论。</p><div class="tools"><button id="cancel" autofocus>取消</button><button class="primary" id="confirm">替换当前记录</button></div></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const v = 'studio-app/verification/';
+const sources = {
+  first: ['R43 · 首次试用包 ZIP','outputs/轻松创作-首次试用包.zip','任务卡、主持人六步表与夏日人像。解压整个包。'],
+  eyes: ['逐眼阅片 · 48 眼可续填 ZIP','outputs/逐眼阅片-48眼-可续填.zip','沿用 R67 原矩阵组和补充组，合计 24 张脸。只分发此包，完整解压后打开 index.html。'],
+  compareEyes: ['R82 · 主持人逐眼核对',v+'R82-EYES-HOST.html','独立交卷后载入原答卷，按当前网页提示逐眼核对。可定位与读者判断不同的眼睛。缺图时请先下载进度。'],
+  legacyEyes: ['R80 · 续填旧核对记录',v+'R80-EYES-HOST.html','交卷后载入完整 R67 答卷，逐眼核对 R80 网页提示并下载记录。续填请先载入同一份原答卷。'],
+  blind: ['R43 · 独立阅片包 ZIP','outputs/闭眼筛片-独立阅片包.zip','另一套编号，共 11 张脸、22 眼。'],
+  r66: ['R66 · 18 组画质对照',v+'R66-REVIEW.html','按下方组号选择，含跨版本材料。'],
+  r67: ['R67 · 5 组网页成片',v+'R67-REVIEW.html','第 1–2 组合影，第 3–5 组轻松创作。'],
+  r80: ['R80 · 2× 超分透明边缘','outputs/超分透明边缘对照-R80.html','切换鬓角、衣领或脸颊，在白底、黑底和半透明标记下对照精确预览与导出。'],
+  collar80: ['R80 · 衣领补修对照图','studio-app/verification/R80-COLLAR-WEB.png','比较两次网页导出的衣领，白底看灰边，黑底看衣褶。'],
+  r79: ['R79 · 人像轮廓补修','outputs/人像轮廓补修-R79.html','核对鬓角、脸颊和颈部的选区边缘，比较补修前后的残影。'],
+  r78: ['R78 · 2× 超分局部对照',v+'R78-SR-REVIEW.html','可切换原图与同降噪双三次放大。选「各自 100%」比较六处局部。'],
+  r78portable: ['R78 · 可单独分发的超分对照','outputs/超分局部对照-R78.html','独立文件已包含局部图，可离线打开。请在逐眼交卷后查看。'],
+  r77: ['R77 · 画笔局部曝光对照',v+'R77-REVIEW.html','可拖动分界线、放大笔画和标出变化范围。仅作辅助，不自动填写验收结果。'],
+  r76: ['R76 · 蒙版定位与拖动交互',v+'R76-DELIVERY.md','椭圆、画笔和套索的定位、拖动、撤销／重做自动化记录；fixture 测试不是人工验收。'],
+  r75: ['R75 · 文字与耳后修边',v+'R75-REVIEW.html','首用结束后查看。可切换白、灰、黑底检查网页修边。'],
+  r75pack: ['R75 · 画质评审补充 ZIP','outputs/画质评审-R75-补充包.zip','仅含文字位置与发丝修边对照。完整解压后打开 index.html。'],
+  r74: ['R74 · 合影、发丝与降噪',v+'R74-REVIEW.html','历史成片和离线实验。该版的文字位置问题在 R75 已调整。'],
+  r73: ['R73 · 10 组人像与蒙版对照',v+'R73-REVIEW.html','第 1–4 组柔肤与修补，第 5–6 组高感降噪，第 7 组合影互保，第 8–10 组发丝和玻璃。'],
+  r70: ['R70 · 6 组人像对照',v+'R70-REVIEW.html','第 1–2 组单层柔肤，第 3–4 组合影修补，第 5–6 组降噪。'],
+  r68: ['R68 · 6 组网页成片',v+'R68-REVIEW.html','常规人像与 ISO 3200 裁片，含局部和全图。'],
+  original: ['R34 · 发丝原图 PNG',v+'r34-edge/original-decoded.png','原始解码图，文件较大。'],
+  hair: ['R61 · 发丝定位说明',v+'r61-hair-gate-review/REVIEW.md','历史定位和探针，仅供复核。'],
+  rim82: ['R82 · 局部贴边',v+'R82-RIM.png','单击外轮廓顶点后，观察盘沿残留、主体完整性和黑白底差异。仅供单图对照。'],
+  rim81: ['R81 · 盘沿三点修边',v+'R81-RIM.png','同一张照片、同为 1 px 羽化。对照黑白底下的盘沿木纹与转折。手动微调仅适用于这张样片。'],
+  coffee81: ['R81 · 套索羽化半径',v+'R81-COFFEE.png','同一选区的 8 px、1 px 与硬边对照。注意左侧盘沿木纹和四个小孔。'],
+  bg80: ['R80 · 黑白换底与孔洞',v+'R80-COFFEE-BACKGROUND.png','真实黑白底导出。对照 2% 羽化和硬边的透明通道。'],
+  coffee80: ['R80 · 餐具智能圈选对照',v+'R80-COFFEE.png','实拍粗圈、补笔、贴合轮廓、羽化覆盖率和局部提亮导出。留意勺子附近的细孔。'],
+  object: ['R46 · 非人主体圈选诊断',v+'R46-OBJECT-HINTS-QUALITY.md','历史提示实验，未记录普通用户操作。'],
+  clarity: ['R61 · 清晰度固定对照索引',v+'r61-clarity/visual-review.json','历史素材和区域。'],
+  detail: ['R59 · 整图降噪说明',v+'r59-detail/README.md','原始整图处理后的局部。'],
+  sr: ['R67 · 超分实验对照',v+'r67-sr/README.md','离线研究，不代表网页效果。'],
+  keyboard: ['R43 · 键盘与无障碍约定','studio-app/contracts/R43-KEYBOARD-ACCESSIBILITY.md','按原有路径检查。'],
+  usage: ['R69 · 专业逐眼操作说明',v+'R69-DELIVERY.md','包含实测观察，仅供交卷后查阅。'],
+  guide: ['R61 · 真人验收指南',v+'R61-REVIEW-GUIDE.md','沿用原验收口径，版本以实测为准。'],
+  matrix: ['R59 · 验收矩阵',v+'R59-ACCEPTANCE-MATRIX.md','历史依据，不用于代填本次结果。']
+};
+const steps = ['从首页选择适合的模式','选滤镜、减淡效果并辨认变化','修饰脸部，查看皮肤细节','添加“午后”，撤销再恢复','保存版本并导出 PNG','打开成片，核对人像和文字'];
+const sections = [
+  {title:'开始记录', code:'离线填写'},
+  {title:'普通用户首用',code:'M2-EXIT', links:['first'], intro:'主持人用临时项目预置包内 summer-portrait.jpg。请一位未参与实现的普通用户从首页独立开始，只给对方看“给试用者.txt”。不规定时限，允许随时结束。', note:'主持人按包内匿名表记录。若需要指路，记下原话与步骤。提示后完成不能写成独立完成。将匿名表和导出的 PNG 放在同一文件夹交回。', items:[
+    ['first','独立完成与可编辑性','按六步记录轻松模式的实际操作，核对能否独立完成、修改参数和撤销。写下何时看出变化、如何确认保存、最难找的步骤、对草稿和保存版本的理解，以及导出名、尺寸和版本数。'] ]},
+  {title:'逐眼独立阅片',code:'F07 / A10', links:['eyes','blind'], intro:'先独立判断，再由主持人核对。读者只看指定的读者页。画面左右分别判断睁眼、闭眼或遮挡／无法判断。看不清时不要猜，交卷后再看素材署名。', note:'48 眼包可点「下载进度」，重开后用「继续填写」恢复。填完两组后点「导出答卷」。仅交回 R67 开头的答卷，进度文件由读者自留。R43 请先解压，再打开“阅片.html”。两版素材部分重叠，编号和答卷不通用，不重复计数。不要将答卷载入本页。', items:[
+    ['eyeA','原矩阵组','R67 读者页 A 组，原 8 图、13 张脸、26 眼。交卷后单独记录本组覆盖、分歧与未测范围。'],
+    ['eyeB','补充组','R67 读者页 B 组，10 图、11 张脸、22 眼。与 R43 独立包分开记录。不能用补充组代替原矩阵组。'],
+    ['eyeOld','既有独立包','R43 旧包。保留原始匿名 JSON 和包版本，由负责人按原配套方式核对。仅收到答卷不能证明眼部识别通过。'] ]},
+  {title:'人像与轻松创作',code:'A05 / A06 · M2', links:['r75','r75pack','r74','r73','r70','r67','r66'],intro:'在 100% 比较同一位置。在 R75 专业工作室点「人像精修」，选中柔肤层后展开「柔肤对照」，切换本层效果。区分网页成片、离线试验和本次产品操作。另存原阅片页的逐组观察。',items:[
+    ['shape','逐人调整与遮挡','R67 第 1–2 组看鼻翼过渡、眼镜、未选人物和遮挡区。R66 第 17–18 组为离线 Worker 局部，含界面拦截的力度。检查选人是否正确、有无折叠或误改，核对默认 0。'],
+    ['skin','自然肤质与身份','用已有授权人像在实际产品核对瑕疵、妆发、牙齿和局部修饰。保留肤质和身份，只动所选项。分别记空层、0、关闭、跨模式及重开结果。缺适用样片的部分留未测。'],
+    ['blur','局部模糊','R67 第 3 组。比较模糊范围内外和边缘过渡。'],
+    ['sticker','贴纸','R67 第 4 组。核对旋转、位置、边缘与此前的模糊。'],
+    ['assistant','助手调色','R67 第 5 组。比较相邻保存版本的肤色、背景与贴纸。三个示例都不能替代首用任务。'] ]},
+  {title:'蒙版与换背景',code:'F05 / A07', links:['rim82','coffee81','rim81','coffee80','bg80','collar80','r79','r77','r76','r75','r75pack','r74','r73','r66','original','hair','object'],intro:'看完整轮廓及 100% 局部，在深浅底上分别检查。实际产品中试修补、撤销、重做、保存和导出。历史探针不增加真人门槛。',items:[
+    ['hair','发丝与修补','先检查 R75 八笔修边。R66 第 1–3 组为同一照片的白、灰、黑底网页导出。比较原片、模型选区和 21 笔手修。记发冠、耳后硬边、细发缺失、背景残留及范围外误改。'],
+    ['glass','透明物体','R66 第 14–16 组为手绘玻璃网页导出。检查杯口、透色、底座与黑白边。手绘透明度无法证明自动透明材质处理。'],
+    ['object','非人主体','在专业工作室用同一套索选区换黑白底，试硬边、1 px 和 2 px，核对保留和排除、孔洞、轮廓及撤销。没有实际操作时保留未测。'] ]},
+  {title:'降噪与超分',code:'A08 / A09', links:['r80','r78','r78portable','r75','r74','r73','r70','r68','r66','detail','clarity','sr'],intro:'同源、同位置、同步 100% 比较。核对 0／关闭、保存与重开。逐项记录可接受或拒绝的依据。尺寸、耗时、峰值内存及适用上限引用对应收据，缺失记未测。',items:[
+    ['texture','纹理与噪声','R66 第 6–9 组来自 R59 历史整图降噪。R68 第 1、6 组为网页人像。观察枝条、编织纹理、肤质、暗部噪声与蜡感。'],
+    ['iso','高感人像','R68 第 2–5 组为 ISO 3200 裁片。两侧都启用 2× 超分，只比较降噪变化。逐个记录暗发、亮发、脸颊与全图，别用棚拍代替缺失的人像条件。'],
+    ['clarity','清晰度与光晕','R66 第 4–5 组为专业 40% 和轻松 70% 网页导出。在各组内切换关闭、标准与保护细节，观察帽檐、皮肤、织纹和亮边。'],
+    ['sr','超分与假细节','R66 第 10–13 组来自 R61 历史 Worker。比较最近邻、双三次和 FSRCNN。按矩阵 E06 记录 1024 人像 2× 与预算内相机图、短弧、重复纹理、尺寸上限及超限恢复。'] ]},
+  {title:'选片与人工纠正',code:'F07 / A10', links:[],intro:'完成独立逐眼答卷后，再检查产品。提示和人工决定分开记录，不新增准确率门槛。', items:[
+    ['signals','逐眼对照','按原答卷逐人逐眼核对，分开写画面侧、真人判断、提示、误报、漏报、未检出和分歧理由。弱提示不算确定闭眼，无法判断不能当作睁眼。开发样本不能代表独立准确率。'],
+    ['workflow','分组、纠正与重开','检查重复、连拍、运动模糊、艺术曝光和分组理由。尝试更改分组、保留、重查和重开。核对建议能否纠正，有无自动删除、覆盖决定或草稿。'],
+    ['loupe','原尺寸眼部核对','R75 专业工作室进入辅助选片，按 Enter 比对，检查人脸并选人，再按画面侧切眼。100% 核对，200% 仅放大已有像素，再点同侧返回。只记取景、显示和草稿保留，不能据此确认被遮挡的眼睛。'] ]},
+  {title:'实体 Windows 检查',code:'A15 · 适用 U 项',links:['keyboard'],intro:'用实际支持的 Windows 机器，记录系统、浏览器、读屏器版本、分辨率和各项设置。模拟、截图和 DOM 检查不能代替实体结果。', items:[
+    ['screenReader','实体读屏与键盘','自行开启读屏器。从首页到选片、参数、保存和导出，核对名称、值、状态、焦点路径、弹窗退出与焦点返回。记录实际播报和卡点。'],
+    ['errors','错误信息播报','记录实际触发的错误文字及播报，未触发路径留未测。'],
+    ['font','系统字号','实际调整 Windows 文字大小，记前后设置、文字截断与操作可达性。'],
+    ['system','系统显示缩放','记录系统缩放比例、分辨率、布局与控件可达性。'],
+    ['browser','浏览器缩放','记录浏览器缩放比例，核对关键任务能否完成。'],
+    ['monitors','实体跨屏','有多屏条件时检查移动窗口后的焦点、显示与交互。无相应环境时保留未测。'] ]}
+];
+const outcomes = ['未测','通过','不通过'];
+const independence = ['未测','独立完成','提示后完成','未完成'];
+const meta = ['reviewer','date','involved','experience','version','jar','receipt'];
+const schema = 'r70-review-notes/1';
+const scope = '仅供个人观察记录，未经签收，不改变原验收门槛或阶段状态。';
+const fields = new Map();
+const node = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if(text) el.textContent = text;
+  if(cls) el.className = cls;
+  return el;
+};
+function resources(keys) {
+  const list = node('div', '', 'sources');
+  for (const key of keys) {
+    const [label,path,hint] = sources[key];
+    const row = node('div'), a = node('a',label);
+    a.href = path; a.dataset.source = key;
+    if(path.endsWith('.zip')) a.download = path.split('/').pop();
+    else { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    row.append(a,node('small',hint)); list.append(row);
+  }
+  return list;
+}
+function photoCheck() {
+  const section=node('section'); section.id='photoCheck';
+  const input=node('input'); input.id='photoFile'; input.type='file'; input.accept='image/png,.png'; input.hidden=true;
+  const pick=node('button','选择 PNG 核对'), add=node('button','写入成片指纹','primary'), clear=node('button','关闭预览');
+  add.id='photoAdd'; clear.id='photoClear';
+  const status=node('p'), preview=node('canvas'), actions=node('div','','tools');
+  preview.setAttribute('aria-label','本地成片缩略图'); preview.setAttribute('role','img');
+  status.setAttribute('role','status'); status.id='photoStatus';
+  actions.append(input,pick,add,clear);
+  section.append(node('h3','核对首用成片'),node('p','可选。只在本机读取，确认后将尺寸和指纹写入下方成片位置栏。照片和文件名不会写入记录。重新载入后，可再选 PNG 核对。','hint'),actions,preview,status);
+  let generation=0, candidate='';
+  const tag=/\[PNG (\d+×\d+) 文件SHA256=([a-f0-9]{64}) 画布SHA256=([a-f0-9]{64})\]/;
+  const field=$('evidence-first');
+  function reset() {
+    generation++; candidate=''; status.textContent=''; status.className='';
+    add.hidden=clear.hidden=preview.hidden=true; preview.width=preview.height=1;
+  }
+  reset(); section.addEventListener('reviewreset',reset);
+  clear.onclick=()=>{ reset(); pick.focus(); };
+  pick.onclick=()=>input.click();
+  function compare() {
+    if(!candidate)return;
+    const [,size,file,pixels]=tag.exec(candidate), previous=tag.exec(field.value);
+    const prefix=`${size} 像素。`;
+    add.hidden=!!previous;
+    if(!previous) status.textContent=prefix+'确认后可写入指纹，原有文字会保留。';
+    else if(previous[1]===size && previous[2]===file && previous[3]===pixels) status.textContent=prefix+'文件和画布指纹均一致。';
+    else if(previous[1]===size && previous[3]===pixels) status.textContent=prefix+'文件指纹不同，浏览器解码后的画布像素一致。请核对是否重新导出。';
+    else status.textContent=prefix+'与记录不一致。请核对成片或浏览器的解码方式，原记录已保留。';
+    status.className=previous && (previous[1]!==size || previous[2]!==file || previous[3]!==pixels)?'problem':'';
+  }
+  field.addEventListener('input',compare);
+  add.onclick=()=>{
+    if(!candidate || tag.test(field.value))return;
+    const value=field.value+(field.value?' ':'')+candidate;
+    if(value.length>field.maxLength){status.textContent='成片位置栏空间不足，请先精简文字。原记录已保留。';field.focus();return;}
+    field.value=value; field.dispatchEvent(new Event('input',{bubbles:true})); field.focus();
+  };
+  const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  input.onchange=async()=>{
+    const file=input.files[0]; input.value=''; if(!file)return;
+    reset(); const id=generation; clear.hidden=false; status.textContent='正在本机核对…';
+    let bitmap,canvas;
+    try {
+      const header=new DataView(await file.slice(0,24).arrayBuffer());
+      if(header.byteLength!==24 || header.getUint32(0)!==0x89504e47 || header.getUint32(4)!==0x0d0a1a0a || header.getUint32(8)!==13 || header.getUint32(12)!==0x49484452)throw Error();
+      const w=header.getUint32(16), h=header.getUint32(20);
+      if(!w||!h||w*h>32000000||Math.max(w,h)>16384||file.size>128*1024*1024)throw Error();
+      const fileHash=await digest(await file.arrayBuffer()); if(id!==generation)return;
+      bitmap=await createImageBitmap(file); if(id!==generation)return;
+      if(bitmap.width!==w||bitmap.height!==h)throw Error();
+      canvas=node('canvas'); canvas.width=w; canvas.height=h;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
+      const pixelHash=await digest(ctx.getImageData(0,0,w,h).data); if(id!==generation)return;
+      const scale=Math.min(1,640/w,440/h);
+      preview.width=Math.max(1,Math.round(w*scale));preview.height=Math.max(1,Math.round(h*scale));
+      preview.getContext('2d').drawImage(bitmap,0,0,preview.width,preview.height); preview.hidden=false;
+      candidate=`[PNG ${w}×${h} 文件SHA256=${fileHash} 画布SHA256=${pixelHash}]`;compare();
+    }catch{
+      if(id===generation){status.className='problem';status.textContent='未能核对。请选择可读取的 PNG（最多 128 MiB、3200 万像素，单边最多 16384 像素），或在下方手动记录。';}
+    }finally{bitmap?.close();if(canvas)canvas.width=canvas.height=1;}
+  };
+  return section;
+}
+function stepList() {
+  const section = node('section');
+  section.append(node('h3','六步观察表'), node('p','逐步记录耗时、首次点击、卡点和指路原话。可随时停止，未进行的步骤留未测。','hint'));
+  steps.forEach((name,i) => {
+    const row = node('div','','step'), label = node('label',`${i+1}. ${name}`);
+    const select = node('select'); select.id = label.htmlFor = `step${i}`;
+    for (const value of independence) select.add(new Option(value));
+    const note = node('input','','wide'); note.id = `detail${i}`; note.maxLength = 600;
+    note.autocomplete = 'off'; note.placeholder = '耗时、首次点击、卡点、指路原话';
+    note.setAttribute('aria-label',`${name}的观察说明`);
+    row.append(label,select,note); section.append(row);
+  });
+  const check = node('div','','note'); check.id = 'firstCheck';
+  const summary = node('p'); summary.id = 'firstSummary'; summary.setAttribute('role','status');
+  const jump = node('button','查看待核对项'); jump.type = 'button'; jump.id = 'firstJump';
+  jump.onclick = () => {
+    const target = $(jump.dataset.target);
+    if (target) { if (target.id === 'involved') show(0,false); target.focus(); }
+  };
+  check.append(node('strong','首用记录核对'),summary,jump); section.append(check);
+  return section;
+}
+function checkFirstUse() {
+  const values = steps.map((_,i) => $(`step${i}`).value);
+  const missing = values.indexOf('未测');
+  const assisted = values.findIndex(v => v === '提示后完成' || v === '未完成');
+  const note = values.findIndex((v,i) => ['提示后完成','未完成'].includes(v) && !$(`detail${i}`).value.trim());
+  const firstPass = result('first') === '通过';
+  const issues = [];
+  if (firstPass && $('involved').value !== '未参与') issues.push(['involved','请核对参与情况。独立首用需要未参与实现的试用者。']);
+  if (firstPass && assisted >= 0) issues.push([`step${assisted}`,`第 ${assisted+1} 步为「${values[assisted]}」，与独立完成的记录不一致。请保留实际经过，核对下方结论。`]);
+  if (note >= 0) issues.push([`detail${note}`,`请在第 ${note+1} 步补充指路原话或卡点。`]);
+  if (missing >= 0) issues.push([`step${missing}`,firstPass ? '仍有未测步骤，请核对独立完成的结论。' : '未进行的步骤可保留未测。']);
+  const jump=$('firstJump'); jump.hidden = !issues.length;
+  jump.dataset.target=issues[0]?.[0] ?? '';
+  jump.textContent = jump.dataset.target === 'involved' ? '核对参与情况' : '定位待核对步骤';
+  const summary = `已记录 ${values.filter(v=>v!=='未测').length} / ${values.length} 步，独立完成 ${values.filter(v=>v==='独立完成').length} 步。`;
+  const text = summary + issues.map(x=>x[1]).join('');
+  if ($('firstSummary').textContent !== text) $('firstSummary').textContent = text;
+}
+function itemForm([id,title,task],index) {
+  const box = node('fieldset'); box.id = `item-${id}`;
+  const legend = node('legend',`${index+1}. ${title}`);
+  const choices = node('div','','choices');
+  for (const value of outcomes) {
+    const label = node('label'), input = node('input');
+    input.type = 'radio'; input.name = id; input.value = value;
+    input.checked = value === '未测'; label.append(input,value); choices.append(label);
+  }
+  const notes = node('textarea'), evidence = node('input');
+  notes.rows = 2; notes.maxLength = 3000; notes.id = `notes-${id}`;
+  evidence.maxLength = 500; evidence.id = `evidence-${id}`; evidence.autocomplete = 'off';
+  const what = node('label','说明'), where = node('label','素材版本、输入与参数、组号或成片位置');
+  notes.placeholder = '实际表现、判断依据、问题位置或未覆盖的部分';
+  evidence.placeholder = '填写匿名编号、参数或相对路径';
+  what.append(notes); where.append(evidence);
+  const grid = node('div','','grid'); what.className = where.className = 'wide';
+  grid.append(what,where); box.append(legend,node('p',task),choices,grid);
+  fields.set(id,{title,task,choices,notes,evidence}); return box;
+}
+const pages = [$('start')], nav = [];
+sections.forEach(({title,links,intro,note,items},i) => {
+  const button = node('button'); button.dataset.section = i;
+  button.append(node('span',String(i).padStart(2,'0')),title,node('small'));
+  button.onclick = () => show(i); nav.push(button); $('rail').append(button);
+  $('jump').add(new Option(title,i));
+  if (!i) return;
+  const panel = node('div'); panel.hidden = true;
+  panel.append(node('p',intro,'intro'));
+  if(links.length) panel.append(resources(links));
+  if(i===2){
+    const demo=node('a','在本机打开 48 眼读者页');
+    demo.href=v+'R77-EYES.html';demo.target='_blank';demo.rel='noopener noreferrer';
+    panel.append(demo);
+  }
+  if(note) panel.append(node('p',note,'note'));
+  if(i === 6) {
+    const host = node('details'); host.id = 'hostLinks';
+    host.append(node('summary','仅供主持人 · 独立交卷后查看说明和原验收依据'),resources(['compareEyes','legacyEyes','usage','guide','matrix']));
+    panel.append(host);
+  }
+  const sheet = node('div','','sheet');
+  if(i === 1) sheet.append(stepList());
+  items.forEach((item,index) => sheet.append(itemForm(item,index)));
+  panel.append(sheet); $('work').append(panel); pages.push(panel);
+  if(i===1) sheet.firstChild.after(photoCheck());
+});
+let current = 0;
+function show(i,focus = true) {
+  current = i; $('heading').textContent = sections[i].title; $('sectionCode').textContent = sections[i].code;
+  $('work').hidden = !i; $('jump').value = String(i);
+  pages.forEach((panel,n) => {
+    panel.hidden = n !== i;
+    if(n === i) nav[n].setAttribute('aria-current','page'); else nav[n].removeAttribute('aria-current');
+  });
+  if(i !== 6) $('hostLinks').open = false;
+  $('back').hidden = i === 0;
+  $('next').textContent = i === pages.length-1 ? '返回记录首页' : `下一项 · ${sections[i+1].title} →`;
+  if(focus) { $('heading').focus({preventScroll:true}); window.scrollTo(0,0); }
+}
+$('jump').onchange = e => show(Number(e.target.value));
+for(const button of document.querySelectorAll('[data-go]')) button.onclick = () => show(Number(button.dataset.go));
+$('back').onclick = () => show(current - 1);
+$('next').onclick = () => show((current + 1) % pages.length);
+const result = id => fields.get(id).choices.querySelector(':checked').value;
+function progress() {
+  checkFirstUse();
+  let total = 0;
+  sections.forEach(({items},i) => {
+    if(!items) return;
+    const count = items.filter(([id]) => result(id) !== '未测').length;
+    nav[i].lastChild.textContent = `${count}/${items.length}`;
+    total += count;
+  });
+  $('count').textContent = `已评 ${total} / ${fields.size}`;
+  $('bar').style.width = `${100*total/fields.size}%`;
+}
+function message(text,error=false) {
+  $('message').textContent = text; $('message').classList.toggle('problem',error);
+}
+let dirty = false;
+document.querySelector('main').addEventListener('input',event => {
+  if (['buildFile','correctBuild','photoFile'].includes(event.target.id)) return;
+  if (proposedBuild) resetBuild();
+  progress(); message(''); dirty = true; $('memory').textContent = '有未导出的修改';
+});
+window.addEventListener('beforeunload',e => { if(dirty){ e.preventDefault(); e.returnValue = true; } });
+function snapshot() {
+  return {schema,scope,profile:Object.fromEntries(meta.map(k => [k,$(k).value])),
+    firstUse:steps.map((step,i) => ({step,outcome:$(`step${i}`).value,notes:$(`detail${i}`).value})),
+    items:[...fields].map(([id,{title,task,notes,evidence}]) => ({id,title,task,status:result(id),notes:notes.value,evidence:evidence.value}))};
+}
+$('save').onclick = () => {
+  const data = snapshot();
+  const a = node('a');
+  const suffix = /^R[1-9]\d{0,5}$/.test(data.profile.version) ? '-'+data.profile.version : '';
+  a.download = `数码蛋挞-阶段2-3-个人记录${suffix}.json`;
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href),30000);
+  dirty = false; $('memory').textContent = '仅本页暂存';
+  message('已请求下载个人记录。请确认文件已保存，再关闭页面。');
+};
+// Validate the complete record before touching any field. Imported text never supplies markup or URLs.
+function validate(data) {
+  function check(ok) { if(!ok) throw new Error('格式不符'); }
+  function exact(value,keys) {
+    check(value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value,k)));
+  }
+  function accepts(el,value) {
+    check(typeof value === 'string' && (el.maxLength == null || el.maxLength < 0 || value.length <= el.maxLength));
+    const probe = el.cloneNode(true); probe.value = value; check(probe.value === value);
+  }
+  exact(data,['schema','scope','profile','firstUse','items']); check(data.schema === schema && data.scope === scope);
+  exact(data.profile,meta); for(const k of meta) accepts($(k),data.profile[k]);
+  check(Array.isArray(data.firstUse) && data.firstUse.length === steps.length);
+  data.firstUse.forEach((row,i) => {
+    exact(row,['step','outcome','notes']); check(row.step === steps[i] && independence.includes(row.outcome));
+    accepts($(`detail${i}`),row.notes);
+  });
+  check(Array.isArray(data.items) && data.items.length === fields.size);
+  const ids = new Set();
+  for(const row of data.items) {
+    exact(row,['id','title','task','status','notes','evidence']);
+    const field = fields.get(row.id);
+    check(field && !ids.has(row.id) && row.title === field.title && outcomes.includes(row.status));
+    // Accept only the exact two pre-R75 descriptions. Keep imported text out of the DOM.
+    const priorTask = row.id === 'loupe' ? field.task.replace(/^R75 专业工作室/, 'R73 专业工作室')
+      : row.id === 'hair' ? field.task.replace(/^先检查 R75 八笔修边。/, '') : field.task;
+    check(row.task === field.task || row.task === priorTask);
+    ids.add(row.id); accepts(field.notes,row.notes); accepts(field.evidence,row.evidence);
+  }
+  return data;
+}
+let proposedBuild = null;
+function resetBuild() {
+  proposedBuild = null;
+  $('buildConflict').hidden = true;
+  $('correctBuild').checked = false;
+  $('applyBuild').disabled = false;
+  $('buildPreview').hidden = true;
+  $('buildSummary').textContent = '';
+}
+function conflictsWithReview() {
+  const data = snapshot();
+  const changed = Object.entries(proposedBuild).some(([k,v]) => data.profile[k].trim() && data.profile[k] !== v);
+  return changed && (data.firstUse.some(row=>row.outcome!=='未测'||row.notes.trim()) ||
+    data.items.some(row=>row.status!=='未测'||row.notes.trim()||row.evidence.trim()));
+}
+$('correctBuild').onchange = () => { $('applyBuild').disabled = !$('correctBuild').checked; };
+$('readBuild').onclick = () => $('buildFile').click();
+$('buildFile').onchange = async () => {
+  const input = $('buildFile'), file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  resetBuild();
+  $('readBuild').disabled = $('load').disabled = true;
+  try {
+    if (file.size > 16384) throw new Error();
+    const b = JSON.parse(await file.text());
+    const match = typeof b.jar === 'string' && /^releases\/r([1-9]\d{0,5})-web\/([0-9a-f]{64})\/studio-backend-0\.1\.0\.jar$/.exec(b.jar);
+    if (!match || b.version !== 1 || !Number.isSafeInteger(b.databaseVersion) || b.databaseVersion < 1 ||
+        b.sha256 !== match[2] || typeof b.sourceReceipt !== 'string' ||
+        !/^\.run\/r[1-9]\d{0,5}-delivery-audit-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/report\.json$/.test(b.sourceReceipt) ||
+        !b.sourceReceipt.startsWith('.run/r'+match[1]+'-delivery-audit-')) throw new Error();
+    proposedBuild = {version:'R'+match[1], jar:b.sha256, receipt:b.sourceReceipt};
+    $('buildSummary').textContent = proposedBuild.version+' · SHA-256 '+b.sha256+'。确认会替换网页版本、JAR 哈希和交付收据。请先核对实际服务。';
+    $('buildPreview').hidden = false;
+    message('');
+    const conflict = conflictsWithReview();
+    $('buildConflict').hidden = !conflict;
+    $('applyBuild').disabled = conflict;
+    $(conflict ? 'correctBuild' : 'applyBuild').focus();
+  } catch {
+    message('无法读取发布信息。请选择含完整版本、哈希和收据路径的 current-web-build.json，或手动填写。原记录已保留。',true);
+  } finally { $('readBuild').disabled = $('load').disabled = false; }
+};
+$('dismissBuild').onclick = () => { resetBuild(); $('readBuild').focus(); };
+$('applyBuild').onclick = () => {
+  if (!proposedBuild || (conflictsWithReview() && !$('correctBuild').checked)) return;
+  for (const [key,value] of Object.entries(proposedBuild)) $(key).value = value;
+  resetBuild();
+  $('version').dispatchEvent(new Event('input',{bubbles:true}));
+  $('version').focus();
+  message('已填入三项版本信息。评审内容未改变。');
+};
+let pending = null;
+$('load').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const file = $('file').files[0]; $('file').value = '';
+  if(!file) return;
+  $('load').disabled = true;
+  try {
+    if(file.size > 1024*1024) throw new Error('文件过大');
+    pending = validate(JSON.parse(await file.text()));
+    $('replace').showModal();
+  } catch {
+    pending = null; message('无法载入。请选择本页导出的完整 JSON（不超过 1 MB）。当前记录未改变。',true);
+  } finally { $('load').disabled = false; }
+};
+$('cancel').onclick = () => $('replace').close();
+$('replace').onclose = () => { pending = null; $('load').focus(); };
+$('confirm').onclick = () => {
+  if(!pending) return;
+  $('photoCheck').dispatchEvent(new Event('reviewreset'));
+  resetBuild();
+  for(const k of meta) $(k).value = pending.profile[k];
+  pending.firstUse.forEach((row,i) => { $(`step${i}`).value = row.outcome; $(`detail${i}`).value = row.notes; });
+  for(const row of pending.items) {
+    const {choices,notes,evidence} = fields.get(row.id);
+    choices.querySelectorAll('input')[outcomes.indexOf(row.status)].checked = true;
+    notes.value = row.notes; evidence.value = row.evidence;
+  }
+  $('replace').close(); dirty = false; $('memory').textContent = '仅本页暂存';
+  progress(); show(0); message('已载入个人记录。请核对匿名信息、受测版本与各项内容。');
+};
+show(0,false); progress();
+</script>
+</body></html>

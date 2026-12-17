@@ -1,0 +1,161 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>透明边缘检查 · 数码蛋挞</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;margin:0;color:#f4f3ee;background:#171819;font:15px/1.55 'Microsoft YaHei UI',sans-serif}main{max-width:1460px;margin:auto;padding:22px clamp(12px,3vw,48px)}header,.bar,nav,fieldset,.line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}header,.bar,.line{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid #37393b}h1{margin:0;font-size:clamp(20px,2.4vw,30px);font-weight:550}small{color:#f6bc73;font:600 12px/1.6 Consolas,monospace;letter-spacing:.1em}button,select{background:#282a2c;color:#e7e6e3;border:1px solid #46484b;border-radius:6px;min-height:36px;padding:6px 12px;font:inherit;cursor:pointer}button:hover,select:hover{border-color:#be9a67}button[aria-pressed=true],#open{background:#f6c180;color:#281c0b;border-color:#f6c180}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #91ccff;outline-offset:2px}fieldset{border:0;padding:0;margin:0;min-width:0}p,footer,label{color:#b6b8b9}.bar{margin:16px 0}p{margin:10px 0}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#414243}.pair.single{grid-template-columns:1fr}figure{background:#101112;margin:0;min-width:0}figcaption{padding:9px 14px;background:#26282a;color:#eee;overflow-wrap:anywhere}canvas{display:block;touch-action:none;width:100%;height:clamp(260px,50vh,680px);cursor:crosshair}.line{padding:10px 0;border-bottom:1px solid #37393b;color:#b6b8b9;font-size:14px}output{color:#f6c180;font:15px/1.6 Consolas,monospace;overflow-wrap:anywhere}footer{margin-top:22px;font-size:13px}a{color:#eac18e}#error{color:#ffaf94}#guide{color:#efefef}button i{display:inline-block;width:12px;height:12px;border:1px solid #a4a4a4;border-radius:50%;margin-right:6px}#size{font-variant-numeric:tabular-nums}select{max-width:100%}
+@media(max-width:760px){.pair{grid-template-columns:1fr}canvas{height:clamp(165px,28vh,310px)}.single canvas{height:52vh}button,select{font-size:14px;padding:5px 9px}header{gap:14px}.bar{gap:12px}.line{align-items:flex-start}figcaption{padding:5px 10px}}
+</style></head><body><main>
+<header><div><small>数码蛋挞　/　R78</small><h1>透明边缘检查</h1></div><div><input hidden type="file" accept="image/png,.png" id="file"><button id="open">打开本地 PNG</button></div></header>
+<div class="bar"><nav aria-label="样片位置"><button data-area="collar">领口</button><button data-area="crown">发顶</button><button data-area="head">头肩全貌</button></nav>
+<label id="compare">参照　<select id="ref"><option value="eight">八笔修边</option><option value="auto">自动识别</option><option value="source">原始照片</option></select></label>
+<fieldset aria-label="检查底色"><button data-bg="255"><i style="background:#fff"></i>白</button><button data-bg="128"><i style="background:#808080"></i>灰</button><button data-bg="0"><i style="background:#000"></i>黑</button><button data-bg="alpha">蒙版</button><button data-bg="trace">半透明标记</button></fieldset></div>
+<p role="alert" id="error" hidden></p><div id="pair" class="pair"><figure id="left"><figcaption id="before"></figcaption><canvas aria-label="参照图，方向键平移" tabindex="0"></canvas></figure><figure><figcaption id="after"></figcaption><canvas aria-label="检查图，方向键平移" tabindex="0"></canvas></figure></div>
+<div class="line"><fieldset aria-label="查看倍率"><button data-z="fit">适应</button><button data-z="1">100%</button><button data-z="2">200%</button><button data-z="4">400%</button></fieldset><span id="size"></span><output id="readout">在图上移动指针，查看原图坐标和不透明度</output></div>
+<div class="line"><fieldset aria-label="检查区域"><button id="mark" aria-pressed="false">框选统计</button><button id="preset">核对领口背景</button><button id="clear" hidden>清除选框</button></fieldset><span id="stats" role="status">拖框可统计原图中不透明度大于零的像素。</span></div>
+<p id="guide"></p><p id="mode"></p><p>放大后可拖动或用方向键平移。坐标从原图左上角的 (0, 0) 开始。α 为 0 表示全透明，255 表示完全不透明。</p>
+<footer>本地查看，不上传、不改写文件。支持单帧 PNG，最大 64 MiB、2500 万像素，单边不超过 16384 像素。浏览器按 8 位预览读取，合成颜色仅供检查边缘。<br>
+样片取自 <a href="https://discuss.pixls.us/t/cinematic-portrait-in-golden-hour/54881" rel="noreferrer">pu.photograph · Cinematic Portrait in Golden Hour</a>，经解码、蒙版修边和局部裁切，按 <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">CC BY-SA 4.0</a> 共享。十五笔由网页自动重放人工设计的路径，仅用于这张样片。</footer></main>
+<script>
+'use strict';
+const samples=__SAMPLES__, $=id=>document.getElementById(id), canvases=Array.from(document.querySelectorAll('canvas'));
+const state={area:'collar',bg:'255',z:'fit',cx:0,cy:0,w:0,h:0,x:0,y:0,images:[],version:0};
+const guides={collar:'观察衣领左侧残影，再沿粉色衣领向下检查肩线。',crown:'观察发顶的折角和高光。柔化后的轮廓仍需检查细发是否自然。',head:'结合头肩全貌，检查耳后、颈部、衣领和头发的衔接。',local:'当前只查看你的本地文件。选择上方任一样片位置即可返回对照。'};
+const linear=Array.from({length:256},(_,i)=>i<=10?i/3294.6:((i/255+.055)/1.055)**2.4);
+const encode=Uint8Array.from({length:65536},(_,i)=>Math.round(255*(i<=205?i/65535*12.92:1.055*(i/65535)**(1/2.4)-.055)));
+function press(kind,value){document.querySelectorAll(`[data-${kind}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[kind]===value));}
+function center(){state.cx=state.w/2;state.cy=state.h/2;}
+function draw(){
+ const s=state;if(!s.images.length)return;
+ press('area',s.area);press('bg',s.bg);press('z',s.z);
+ $('mode').textContent=s.bg==='trace'?'橙色标出所有半透明像素（α 1 至 254）。柔和的边缘也会被标出，请结合原图判断。':s.bg==='alpha'?'蒙版视图中，白色为保留，黑色为去除，灰色为部分保留。':'当前使用线性光合成。切换底色可以辨认深色残影或亮边。';
+ const width=canvases[1].clientWidth,height=canvases[1].clientHeight;
+ const z=s.z==='fit'?Math.min(width/s.w,height/s.h):Number(s.z);
+ const clamp=(a,full,view)=>view>=full?full/2:Math.min(full-view/2,Math.max(a,view/2));
+ s.cx=clamp(s.cx,s.w,width/z);s.cy=clamp(s.cy,s.h,height/z);
+ s.scale=z;s.ox=Math.round(width/2-s.cx*z);s.oy=Math.round(height/2-s.cy*z);
+ $('size').textContent=`${s.w} × ${s.h} px　·　${+(z*100).toFixed(1)}%`;
+ const bg=linear[+s.bg];
+ canvases.forEach((canvas,index)=>{
+  const img=s.images[index];if(!img)return;
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=z<1 && s.bg!=='trace' && s.bg!=='alpha';
+  ctx.drawImage(img,s.ox,s.oy,s.w*z,s.h*z);
+  const source=index===0&&s.ref==='source';
+  const frame=ctx.getImageData(0,0,width,height),d=frame.data;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+   const i=(y*width+x)*4,alpha=d[i+3],a=alpha/255;
+   if(x<s.ox||y<s.oy||x>=s.ox+s.w*z||y>=s.oy+s.h*z){d[i+3]=0;continue;}
+   if(source)continue;
+   if(s.bg==='alpha')d[i]=d[i+1]=d[i+2]=alpha;
+   else if(s.bg==='trace'){
+    if(alpha>0&&alpha<255){d[i]=255;d[i+1]=133;d[i+2]=48;}
+    else d[i]=d[i+1]=d[i+2]=alpha?175:21;
+   }else for(let j=i;j<i+3;j++)d[j]=encode[Math.round((linear[d[j]]*a+bg*(1-a))*65535)];
+   d[i+3]=255;
+  }
+  ctx.putImageData(frame,0,0);
+  if(s.box){
+   const [x,y,w,h]=s.box;
+   ctx.strokeStyle='#141414';ctx.lineWidth=3;ctx.strokeRect(s.ox+x*z,s.oy+y*z,w*z,h*z);
+   ctx.strokeStyle='#ffbc65';ctx.lineWidth=1.5;ctx.strokeRect(s.ox+x*z,s.oy+y*z,w*z,h*z);
+  }
+ });
+}
+function show(area,images,x,y,ref,title){
+ const local=area==='local';const [w,h]=[images[1].naturalWidth,images[1].naturalHeight];
+ const keep=area!=='local' && area===state.area;
+ Object.assign(state,{area,images,x,y,ref,w,h});
+ if(!keep){state.z='fit';center();state.box=null;}
+ $('preset').hidden=area!=='collar';setMark(false);summarize();
+ $('pair').classList.toggle('single',local);$('left').hidden=$('compare').hidden=local;
+ $('before').textContent=['eight','auto','source'].includes(ref)?$('ref').selectedOptions[0].text:'';
+ $('after').textContent=local?title:'十五笔补修';$('guide').textContent=guides[area];$('error').hidden=true;
+ $('readout').textContent='在图上移动指针，查看原图坐标和不透明度';draw();
+}
+async function load(src){const img=new Image();img.src=src;await img.decode();return img;}
+function fail(msg){$('error').hidden=false;$('error').textContent=msg;}
+async function sample(area){
+ const ticket=++state.version,ref=$('ref').value,s=samples[area];
+ try{const images=await Promise.all([load(s[ref]),load(s.after)]);if(ticket===state.version)show(area,images,s.x,s.y,ref);}
+ catch{if(ticket===state.version)fail('样片未能载入，请重新打开完整的离线页。');}
+}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async event=>{
+ const file=event.target.files[0];if(!file)return;event.target.value='';const ticket=++state.version;let url;
+ try{
+  if(file.size>67108864)throw Error();
+  const bytes=await file.arrayBuffer(),v=new DataView(bytes),w=v.getUint32(16),h=v.getUint32(20);
+  if(v.getUint32(0)!==0x89504e47||v.getUint32(4)!==0x0d0a1a0a||v.getUint32(12)!==0x49484452||!w||!h||w*h>25000000||Math.max(w,h)>16384)throw Error();
+  for(let off=8;off+12<=bytes.byteLength;){const type=v.getUint32(off+4);if(type===0x6163544c)throw Error();if(type===0x49444154)break;off+=12+v.getUint32(off);}
+  url=URL.createObjectURL(file);const img=await load(url);if(img.naturalWidth!==w||img.naturalHeight!==h)throw Error();
+  if(ticket===state.version)show('local',[null,img],0,0,null,file.name);
+ }catch{if(ticket===state.version)fail('无法读取这张图片。请检查文件是否为完整的单帧 PNG，并核对下方尺寸限制。');}
+ finally{if(url)URL.revokeObjectURL(url);}
+};
+$('ref').onchange=()=>sample(state.area);
+document.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>sample(b.dataset.area));
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{state.z=b.dataset.z;if(state.z==='fit')center();draw();});
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{state.bg=b.dataset.bg;draw();});
+const probe=document.createElement('canvas');probe.width=probe.height=1;
+const p=probe.getContext('2d',{willReadFrequently:true});
+function inspect(e){
+ const r=e.target.getBoundingClientRect(),s=state;
+ const x=Math.floor((e.clientX-r.left-s.ox)/s.scale),y=Math.floor((e.clientY-r.top-s.oy)/s.scale);
+ if(!s.images.length||x<0||y<0||x>=s.w||y>=s.h){$('readout').textContent='指针在照片外';return;}
+ const values=s.images.filter(Boolean).map(img=>{p.clearRect(0,0,1,1);p.drawImage(img,x,y,1,1,0,0,1,1);return p.getImageData(0,0,1,1).data[3];});
+ $('readout').textContent=`X ${x+s.x}　Y ${y+s.y}　α ${values.join(' → ')}`;
+}
+const tile=document.createElement('canvas');tile.width=tile.height=512;
+const tileCtx=tile.getContext('2d',{willReadFrequently:true});
+function countAlpha(img,[x,y,w,h]){
+ let count=0;
+ for(let row=0;row<h;row+=512)for(let col=0;col<w;col+=512){
+  const cw=Math.min(512,w-col),ch=Math.min(512,h-row);
+  tileCtx.clearRect(0,0,cw,ch);tileCtx.drawImage(img,x+col,y+row,cw,ch,0,0,cw,ch);
+  const pixels=tileCtx.getImageData(0,0,cw,ch).data;
+  for(let i=3;i<pixels.length;i+=4)if(pixels[i])count++;
+ }
+ return count;
+}
+function setMark(on){state.mark=on;$('mark').setAttribute('aria-pressed',String(on));}
+function summarize(){
+ $('clear').hidden=!state.box;
+ if(state.mark){$('stats').textContent='在照片内拖出矩形，松手统计。按 Esc 取消。';return;}
+ if(!state.box){$('stats').textContent='点「框选统计」后拖出矩形，检查应当全透明的区域。';return;}
+ const [x,y,w,h]=state.box;
+ const counts=state.images.map((im,i)=>!im?null:i===0&&state.ref==='source'?'原图':countAlpha(im,state.box).toLocaleString('en-US')).filter(v=>v!==null);
+ $('stats').textContent=`左上 (${state.x+x}, ${state.y+y})　${w} × ${h} px　α > 0 的像素　${counts.join(' → ')}`;
+}
+$('mark').onclick=()=>{setMark(!state.mark);summarize();};
+$('clear').onclick=()=>{state.box=null;setMark(false);summarize();draw();};
+$('preset').onclick=()=>{state.z='fit';center();state.box=[60,60,180,155];setMark(false);summarize();draw();};
+function localPoint(e){
+ const r=e.target.getBoundingClientRect();return [Math.floor((e.clientX-r.left-state.ox)/state.scale),Math.floor((e.clientY-r.top-state.oy)/state.scale)];
+}
+let drag=null;
+function cancel(){if(drag?.box)state.box=drag.previous;drag=null;setMark(false);summarize();draw();}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(drag||state.mark))cancel();});
+for(const c of canvases){
+ c.onpointerdown=e=>{
+  if(!state.images.length||drag||e.button!==0)return;
+  const [x,y]=localPoint(e);
+  if(state.mark && (x<0||y<0||x>=state.w||y>=state.h))return;
+  drag={id:e.pointerId,box:state.mark,x,y,px:e.clientX,py:e.clientY,cx:state.cx,cy:state.cy,previous:state.box};
+  c.setPointerCapture(e.pointerId);inspect(e);
+ };
+ c.onpointermove=e=>{
+  if(drag?.id===e.pointerId){
+   if(drag.box){
+    const [i,j]=localPoint(e),x=Math.min(state.w-1,Math.max(i,0)),y=Math.min(state.h-1,Math.max(j,0));
+    state.box=[Math.min(x,drag.x),Math.min(y,drag.y),Math.abs(x-drag.x)+1,Math.abs(y-drag.y)+1];
+   }else{state.cx=drag.cx-(e.clientX-drag.px)/state.scale;state.cy=drag.cy-(e.clientY-drag.py)/state.scale;}
+   draw();
+  }
+  inspect(e);
+ };
+ c.onpointerup=e=>{if(drag?.id!==e.pointerId)return;if(drag.box){c.onpointermove(e);setMark(false);summarize();}drag=null;};
+ c.onlostpointercapture=c.onpointercancel=e=>{if(drag?.id===e.pointerId)cancel();};
+ c.onkeydown=e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();state.cx+=d[0]*32;state.cy+=d[1]*32;draw();}};
+}
+window.addEventListener('resize',draw); sample('collar');
+</script></body></html>

@@ -1,0 +1,94 @@
+{
+  "origin": "Captured before Worker clarity integration; candidate is frozen R61 script, legacy is unmodified production apply_detail. Operator fixtures, not new quality samples.",
+  "candidateSourceSha256": "cc5ecc04cc087faffe65c9e6360ae5c7db192f36e7436ebb9b7bf253d9ed3bf5",
+  "canonicalEncoding": "json.dumps(sort_keys=True, separators=(comma,colon), ensure_ascii=False), UTF-8",
+  "legacyNormalizedRecipe": {
+    "schemaVersion": 2,
+    "pipelineVersion": "dual-v2",
+    "decode": {
+      "profileId": "raw-linear-srgb-v1",
+      "decoderVersion": "cpu-m1"
+    },
+    "colorNodes": [],
+    "geometry": {
+      "targets": [],
+      "manualControlPoints": []
+    },
+    "localAdjustments": [],
+    "background": {
+      "mode": "KEEP",
+      "foregroundMaskId": null,
+      "backgroundBlobId": null
+    },
+    "detail": {
+      "denoise": 0.35,
+      "clarity": 0.3,
+      "superResolution": {
+        "enabled": false,
+        "scale": 2,
+        "modelId": null
+      }
+    },
+    "framing": {
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotateQuarterTurns": 0,
+      "flipX": false,
+      "flipY": false
+    },
+    "overlays": [],
+    "modelManifest": [],
+    "source": {
+      "photoId": "p",
+      "originalSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "orientation": 1
+    }
+  },
+  "legacyNormalizedRecipeSha256": "4cffe07f6cb8277f230a81156ac53e2a1dd0b896e7ca1f92c9f6073f3200167d",
+  "cases": [
+    {
+      "size": [
+        321,
+        289
+      ],
+      "mode": "RGB",
+      "candidateSha256": "f60fb044d68070874c19ed1acbe9dba2b463728a388cd65df266420e2815b695",
+      "legacyClaritySha256": "b8306c0a631b23335b08ee54871c82a3c574e0a7f71c2ee516e39207e569f62b",
+      "legacyDenoiseAndClaritySha256": "421227359093018e5d7f2281a20caa975b35754ca161324f5544047e83f57163"
+    },
+    {
+      "size": [
+        321,
+        289
+      ],
+      "mode": "RGBA",
+      "candidateSha256": "5c4d63b7987258e01c592ec5c62d1df07339c0f9e7c02a960dde4ac7f449f563",
+      "legacyClaritySha256": "3b3f33417c80809d373ae21cd5fb2c6703ad63175b5f780b3d1d46223b68a69a",
+      "legacyDenoiseAndClaritySha256": "618b2564a64d5340c4a1e60a4dc3e12ba82acdc991224889352123a12ccd6fd2"
+    },
+    {
+      "size": [
+        701,
+        533
+      ],
+      "mode": "RGB",
+      "candidateSha256": "3855e5aea8222109d02fbe4f9e2bcebce8e666a76c953737e580a3c7eecf2ac8",
+      "legacyClaritySha256": "293bd7bdf87d7c3ad93279fd384c44073dd5a1f6e1be22fbe438aa5926529ebb",
+      "legacyDenoiseAndClaritySha256": "a086a17be333683125a93ff064d61cb4b0e76d15003429e824328a0eb0e4c0c4"
+    },
+    {
+      "size": [
+        701,
+        533
+      ],
+      "mode": "RGBA",
+      "candidateSha256": "2d6c3d4b4e610900c68a4321ea4df77806b4cf7dfc777034a888a5746dd6b912",
+      "legacyClaritySha256": "15ddf4815b0779e2ad2b5d853058bf89fe1c0aee26249ee6b9f55d224aa26c80",
+      "legacyDenoiseAndClaritySha256": "01ed88d3daac57f728f8fd07e5450107a01db0f7c09c916dcc51af2d2e75c0dc"
+    }
+  ]
+}
